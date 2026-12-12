@@ -6,8 +6,8 @@ import * as z from "zod/mini";
 import type { CatalogSearchMatch } from "./api";
 import {
   ArtistCredit,
+  compareDates,
   creditOf,
-  dateKey,
   isStudio,
   mbid,
   namedIn,
@@ -123,7 +123,7 @@ function firstRelease(recording: Recording): ReleaseGroup | null {
     Number(isStudio(b.group)) - Number(isStudio(a.group)) ||
     primaryTypeRank(a.group) - primaryTypeRank(b.group) ||
     Number(isPlain(b.group)) - Number(isPlain(a.group)) ||
-    dateKey(a.release.date).localeCompare(dateKey(b.release.date)) ||
+    compareDates(a.release.date, b.release.date) ||
     a.release.id.localeCompare(b.release.id);
   return official.sort(compare)[0]?.group ?? null;
 }
@@ -171,7 +171,7 @@ function collapsed(recordings: Recording[]): Row[] {
     }
     const more = releasesOf(recording) - releasesOf(row.recording);
     const earlier =
-      dateKey(recording["first-release-date"]) < dateKey(row.recording["first-release-date"]);
+      compareDates(recording["first-release-date"], row.recording["first-release-date"]) < 0;
     if (more > 0 || (more === 0 && earlier)) row.recording = recording;
   }
   return [...rows.values()];
