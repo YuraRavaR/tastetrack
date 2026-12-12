@@ -5,7 +5,7 @@
 // search could move to the browser as song search did.
 import * as z from "zod/mini";
 import type { CatalogSearchMatch } from "./api";
-import { dateKey, isStudio, mbid, searchWordsOf, yearOfDate } from "./musicbrainz";
+import { compareDates, isStudio, mbid, searchWordsOf, yearOfDate } from "./musicbrainz";
 import { searchLanguage } from "./search-language";
 
 // How many artists a search asks for.
@@ -204,12 +204,10 @@ export function artistAlbums(answer: unknown): ArtistAlbum[] | null {
     if (primaryType !== "Album" && primaryType !== "EP") return [];
     return [{ row: row.data, primaryType }] as const;
   });
-  // Date keys compare by code point: a locale's collation puts "~", no date, before digits.
-  const byDate = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   return rows
     .sort(
       (a, b) =>
-        byDate(dateKey(a.row["first-release-date"]), dateKey(b.row["first-release-date"])) ||
+        compareDates(a.row["first-release-date"], b.row["first-release-date"]) ||
         a.row.title.localeCompare(b.row.title),
     )
     .map(({ row, primaryType }) => ({

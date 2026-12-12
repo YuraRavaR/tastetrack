@@ -83,6 +83,13 @@ export function dateKey(date: string | null | undefined): string {
   return year ? `${year}-${month}-${day}` : "~";
 }
 
+// Earliest first by dateKey, no date last. Keys compare by code point: a locale's collation would
+// put "~" before digits.
+export function compareDates(a: string | null | undefined, b: string | null | undefined): number {
+  const [keyA, keyB] = [dateKey(a), dateKey(b)];
+  return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
+}
+
 // A studio release group: one with no secondary type, or only Soundtrack ("Help!").
 export function isStudio(group: { "secondary-types"?: string[] | null | undefined }): boolean {
   return (group["secondary-types"] ?? []).every((type) => type === "Soundtrack");

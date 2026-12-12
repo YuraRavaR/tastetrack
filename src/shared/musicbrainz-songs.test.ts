@@ -289,6 +289,25 @@ describe("song search", () => {
     expect(result).toMatchObject({ album: "Help!", posterUrl: cover(helpSoundtrack.id) });
   });
 
+  it("takes a dated release, and its cover, before an undated one of the same kind", () => {
+    const undatedSoundtrack = { ...helpSoundtrack, id: "5b1d5d0e-1c4a-4f53-9d43-0b7c2b4e8a11" };
+    const helpWithAnUndatedRelease = {
+      ...help,
+      releases: [
+        {
+          id: "0a0a0a0a-0000-4000-8000-000000000001",
+          status: "Official",
+          "release-group": undatedSoundtrack,
+        },
+        ...(help.releases ?? []),
+      ],
+    };
+
+    const [result] = search("Help! The Beatles", [helpWithAnUndatedRelease]);
+
+    expect(result).toMatchObject({ album: "Help!", posterUrl: cover(helpSoundtrack.id) });
+  });
+
   it("counts a soundtrack as a studio Album, before a remix single", () => {
     const [result] = search("Running Up That Hill Kate Bush", [runningUpThatHill]);
 
