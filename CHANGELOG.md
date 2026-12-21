@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.20.1](https://github.com/YuraRavaR/tastetrack/compare/v0.20.0...v0.20.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump hono from 4.13.23 to 5.0.3 ([#327](https://github.com/YuraRavaR/tastetrack/issues/327)) ([b93f78e](https://github.com/YuraRavaR/tastetrack/commit/b93f78eaef53ad555972b50ddf06f2f004c77624))
+* **deps:** bump the production-dependencies group with 4 updates ([#325](https://github.com/YuraRavaR/tastetrack/issues/325)) ([908ef92](https://github.com/YuraRavaR/tastetrack/commit/908ef9224b6085a04b82a2bd6ee9202e7440c4a4))
+
 ## [0.20.0](https://github.com/YuraRavaR/tastetrack/compare/v0.19.0...v0.20.0) (2026-12-12)
 
 
