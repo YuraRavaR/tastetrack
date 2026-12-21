@@ -4,12 +4,13 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import type { LibraryItem, RemovedListItem } from "../../shared/api";
 import { progressFor } from "../../shared/progress";
-import * as api from "../api";
+import type * as api from "../api";
 import { filmLabel } from "../catalog/film-label";
 import { mediaWord, progressWord } from "../i18n/media-words";
 import { formatNearCalendarDate, t, tRich } from "../i18n/t";
 import { useSeriesProgress } from "../in-progress/use-series-progress";
 import { type Series, watchingOf } from "../in-progress/watching";
+import { putBack } from "../lists/backlog";
 import { userToday } from "../log/user-day";
 import { itemPath } from "../navigation/paths";
 import { MediaItemLogEntryDialog } from "./LogEntryDialog";
@@ -68,9 +69,9 @@ export function WatchingRows({
 
   // Puts a series back on the Watchlist where it was, when finishing it took it off.
   async function undo(series: Series, removed: RemovedListItem) {
-    const outcome = await api.plan({ mediaItemId: series.id, ...removed });
+    const outcome = await putBack(series.id, removed);
     if (outcome.ok) await onChanged();
-    setSaid(outcome.ok ? { series, kind: "action", action: { kind: "putBack" } } : null);
+    setSaid(outcome.ok ? { series, kind: "action", action: outcome.action } : null);
   }
 
   const series = items.filter(isSeries);

@@ -3,13 +3,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ItemHistoryResponse, RemovedListItem } from "../../shared/api";
-import { maxListItems } from "../../shared/lists";
 import type { SeriesProgress } from "../../shared/progress";
 import * as api from "../api";
 import { filmLabel } from "../catalog/film-label";
 import { can, canProgress, mediaTypeIcon } from "../catalog/media-types";
 import { mediaWord, progressWord } from "../i18n/media-words";
 import { t } from "../i18n/t";
+import { type PlanError, planErrorMessage, putBack, toggleBacklog } from "../lists/backlog";
 import { userTimeZone, userToday } from "../log/user-day";
 import { BookProgressPanel } from "./BookProgress";
 import { InProgressCard } from "./InProgressCard";
@@ -18,8 +18,6 @@ import { type ListsMediaItem, MediaItemListsDialog } from "./MediaItemListsDialo
 import { SeriesProgressPanel } from "./SeriesProgress";
 import { type MediaItemAction, MediaItemActionMessage, Toast } from "./Toast";
 import { WatchMoreDialog } from "./WatchMoreDialog";
-
-type PlanError = "backlog_full" | "unavailable";
 
 // What failed of the User's last action, which the page says under its buttons.
 type ActionError = PlanError | "startFailed" | "stopFailed" | "progressFailed";
@@ -63,19 +61,16 @@ export function MediaItemActions({
   const [lastAction, setLastAction] = useState<MediaItemAction | null>(null);
 
   async function togglePlanned() {
-    const adding = !inBacklog;
     setActionError(null);
     setPlanning(true);
-    const outcome = adding
-      ? await api.plan({ mediaItemId: mediaItem.id })
-      : await api.removeFromBacklog(mediaItem.id);
+    const outcome = await toggleBacklog(mediaItem.id, inBacklog);
     setPlanning(false);
     if (!outcome.ok) {
       setActionError(outcome.error);
       return;
     }
-    onPlanned(adding);
-    setLastAction({ kind: adding ? "planned" : "unplanned" });
+    onPlanned(outcome.inBacklog);
+    setLastAction(outcome.action);
   }
 
   // Starts the Media Item today, at `progress` for a series (a book starts with none), taking it off
@@ -130,13 +125,13 @@ export function MediaItemActions({
   // Puts a logged Media Item back on the Backlog where it was, with its Note.
   async function undo(mediaItemId: number, removed: RemovedListItem) {
     setActionError(null);
-    const outcome = await api.plan({ mediaItemId, ...removed });
+    const outcome = await putBack(mediaItemId, removed);
     if (!outcome.ok) {
       setActionError(outcome.error);
       return;
     }
-    onPlanned(true);
-    setLastAction({ kind: "putBack" });
+    onPlanned(outcome.inBacklog);
+    setLastAction(outcome.action);
   }
 
   // Takes back a start: stops reading, and puts the Media Item back on the Backlog where it was,
@@ -145,19 +140,18 @@ export function MediaItemActions({
     setActionError(null);
     setStopping(true);
     const stopped = await api.stopInProgress(mediaItem.id);
-    const putBack =
-      stopped && removed ? await api.plan({ mediaItemId: mediaItem.id, ...removed }) : null;
+    const outcome = stopped && removed ? await putBack(mediaItem.id, removed) : null;
     if (stopped) await onChanged();
     setStopping(false);
     if (!stopped) {
       setActionError("stopFailed");
       return;
     }
-    if (putBack && !putBack.ok) {
-      setActionError(putBack.error);
+    if (outcome && !outcome.ok) {
+      setActionError(outcome.error);
       return;
     }
-    setLastAction({ kind: putBack ? "putBack" : "stopped" });
+    setLastAction(outcome ? outcome.action : { kind: "stopped" });
   }
 
   return (
@@ -288,11 +282,10 @@ export function MediaItemActions({
   );
 
   function actionErrorMessage(error: ActionError): string {
-    if (error === "backlog_full") return mediaWord(mediaType, "backlogFull", { max: maxListItems });
     if (error === "progressFailed") return t("progress.saveFailed", { title: label });
     if ((error === "startFailed" || error === "stopFailed") && progressable) {
       return progressWord(mediaType, error);
     }
-    return t("backlog.updateFailed", { backlogName });
+    return planErrorMessage(mediaType, error === "backlog_full" ? error : "unavailable");
   }
 }

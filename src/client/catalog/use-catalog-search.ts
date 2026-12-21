@@ -24,7 +24,7 @@ interface SearchState {
   results: Found[];
 }
 
-export interface CatalogSearch extends SearchState {
+export interface MediaTypeSearch extends SearchState {
   // Runs the same search again at once, as after the source was busy.
   retry: () => void;
 }
@@ -35,7 +35,7 @@ const idle: SearchState = { status: "idle", results: [] };
 // but the query the page opens with, which no one typed, at once. A newer query cancels the
 // pending or running search, so an older answer never replaces a newer one. One search serves one
 // Media Type: a page that changes it mounts the search anew. A retry runs the search again at once.
-export function useCatalogSearch(mediaType: MediaType, query: string): CatalogSearch {
+export function useCatalogSearch(mediaType: MediaType, query: string): MediaTypeSearch {
   const [search, setSearch] = useState<SearchState>(idle);
   const trimmed = query.trim();
   const openingQuery = useRef<string | null>(trimmed);
