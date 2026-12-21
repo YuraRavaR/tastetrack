@@ -231,8 +231,7 @@ export async function fetchInviteCodes(): Promise<InviteCode[]> {
 }
 
 export type GenerateInviteCodeResult =
-  | { ok: true; inviteCode: InviteCode }
-  | { ok: false; error: "limit" | "unavailable" };
+  { ok: true; inviteCode: InviteCode } | { ok: false; error: "limit" | "unavailable" };
 
 export async function generateInviteCode(): Promise<GenerateInviteCodeResult> {
   try {
@@ -274,8 +273,7 @@ export async function searchCatalog(
 
 // The marks of a song search's rows, or why there are none.
 export type SearchMarksOutcome =
-  | ({ ok: true } & SearchMarksResponse)
-  | { ok: false; error: "aborted" | "unavailable" };
+  ({ ok: true } & SearchMarksResponse) | { ok: false; error: "aborted" | "unavailable" };
 
 // What TasteTrack holds about the songs a search in the browser found, by their recording MBIDs,
 // and the User's own manual songs for the query (ADR-0013).
@@ -326,14 +324,10 @@ export async function fetchMediaItems(ids: number[]): Promise<Map<number, MediaI
 }
 
 export type ManualMediaItemError =
-  | "possible_duplicate"
-  | "too_many_manual_media_items"
-  | "invalid_request"
-  | "unavailable";
+  "possible_duplicate" | "too_many_manual_media_items" | "invalid_request" | "unavailable";
 
 export type SaveManualMediaItemResult =
-  | { ok: true; mediaItem: MediaItem }
-  | { ok: false; error: ManualMediaItemError };
+  { ok: true; mediaItem: MediaItem } | { ok: false; error: ManualMediaItemError };
 
 const manualMediaItemErrors = new Set<string>([
   "possible_duplicate",
@@ -407,8 +401,7 @@ export type LogEntryError = LogDateProblem | "unavailable";
 export type SavedLogEntry = { ok: true } & NewLogEntryResponse;
 
 export type SaveLogEntryResult<Saved = NewLogEntryResponse> =
-  | ({ ok: true } & Saved)
-  | { ok: false; error: LogEntryError };
+  ({ ok: true } & Saved) | { ok: false; error: LogEntryError };
 
 const logEntryErrors = new Set<string>(["invalid_date", "date_too_early", "date_in_future"]);
 
@@ -603,8 +596,7 @@ export async function fetchListedMediaItems(mediaType: MediaType): Promise<Liste
 }
 
 export type PlanResult =
-  | { ok: true; listItem: ListItem }
-  | { ok: false; error: "backlog_full" | "unavailable" };
+  { ok: true; listItem: ListItem } | { ok: false; error: "backlog_full" | "unavailable" };
 
 // Marks a Media Item Planned, or puts it back where it was with its Note to undo taking it off.
 export async function plan(request: PlanRequest): Promise<PlanResult> {
@@ -692,8 +684,7 @@ export async function fetchFavourites(mediaType: FavouritesMediaType): Promise<F
 }
 
 export type LikeResult =
-  | { ok: true; listItem: ListItem }
-  | { ok: false; error: "favourites_full" | "unavailable" };
+  { ok: true; listItem: ListItem } | { ok: false; error: "favourites_full" | "unavailable" };
 
 // Likes a Media Item, putting it at the end of the User's Favourites of its Media Type.
 export async function like(mediaItemId: number): Promise<LikeResult> {
@@ -815,8 +806,7 @@ export async function deleteList(listId: number): Promise<boolean> {
 export type AddToListError = "already_in_list" | "list_full" | "unavailable";
 
 export type AddToListResult =
-  | { ok: true; listItem: ListItem }
-  | { ok: false; error: AddToListError };
+  { ok: true; listItem: ListItem } | { ok: false; error: AddToListError };
 
 const addToListErrors = new Set<string>(["already_in_list", "list_full"]);
 

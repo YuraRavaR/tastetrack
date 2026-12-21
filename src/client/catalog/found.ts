@@ -16,8 +16,7 @@ import { artistYearAndAlbum, disambiguationOf } from "./song-label";
 // A work that search found: one of the User's own Manual Media Items, or an External Source's
 // result, which joins the catalog once a User acts on it, if none has yet.
 export type Found =
-  | ({ kind: "manual" } & ManualSearchResult)
-  | ({ kind: "catalog" } & CatalogSearchResult);
+  ({ kind: "manual" } & ManualSearchResult) | ({ kind: "catalog" } & CatalogSearchResult);
 
 // A search's answer as one list, the User's own Manual Media Items first.
 export function foundIn(

@@ -18,9 +18,7 @@ import { usePageTitle } from "../navigation/page-title";
 import { listPath, searchPathOf } from "../navigation/paths";
 
 type ListsState =
-  | { status: "loading" }
-  | ({ status: "loaded" } & ListsResponse)
-  | { status: "failed" };
+  { status: "loading" } | ({ status: "loaded" } & ListsResponse) | { status: "failed" };
 
 // Collections: the User's own Lists of the Media Type the chips are on, which `?type=` names,
 // oldest first, as cards with a collage of their first covers, and the way to make a new one of

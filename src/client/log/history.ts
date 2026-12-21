@@ -3,8 +3,7 @@ import { inLogOrder } from "../../shared/log";
 
 // One row of a Media Item's History: a Log Entry or a Thought.
 export type HistoryItem =
-  | { kind: "logEntry"; logEntry: LogEntry }
-  | { kind: "thought"; thought: Thought };
+  { kind: "logEntry"; logEntry: LogEntry } | { kind: "thought"; thought: Thought };
 
 // A Media Item's History, newest first: its Log Entries, which keep their Log Order, and its
 // Thoughts, each by its date. On the same day a Log Entry and a Thought go by creation time, and
