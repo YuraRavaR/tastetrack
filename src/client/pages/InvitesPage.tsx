@@ -8,9 +8,7 @@ import { formatDate, t } from "../i18n/t";
 import { usePageTitle } from "../navigation/page-title";
 
 type Codes =
-  | { status: "loading" }
-  | { status: "loaded"; codes: InviteCode[] }
-  | { status: "failed" };
+  { status: "loading" } | { status: "loaded"; codes: InviteCode[] } | { status: "failed" };
 
 export function InvitesPage() {
   const [codes, setCodes] = useState<Codes>({ status: "loading" });

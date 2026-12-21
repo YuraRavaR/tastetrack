@@ -190,8 +190,7 @@ async function startSession(
 }
 
 export type Registration =
-  | { ok: true; loggedIn: LoggedIn }
-  | { ok: false; error: InviteCodeProblem | "username_taken" };
+  { ok: true; loggedIn: LoggedIn } | { ok: false; error: InviteCodeProblem | "username_taken" };
 
 // Creates the User with their Backlogs, marks the Invite Code used and logs the new User in. The
 // code is checked first, so a bad one costs no hashing and only someone holding a good one learns

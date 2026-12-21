@@ -70,11 +70,7 @@ export type NewLogEntry = Required<Omit<NewLogEntryRequest, "timeZone">> &
   Pick<NewLogEntryRequest, "timeZone">;
 
 export type LogEntryProblem =
-  | LogDateProblem
-  | "invalid_rating"
-  | "unknown_media_item"
-  | "wrong_media_type"
-  | "not_in_progress";
+  LogDateProblem | "invalid_rating" | "unknown_media_item" | "wrong_media_type" | "not_in_progress";
 
 export type CreatedLogEntry =
   | ({ ok: true; logEntry: LogEntry; removedFromBacklog: RemovedListItem | null } & LoggedMediaItem)
@@ -204,8 +200,7 @@ function ownLogEntry(userId: number, logEntryId: number) {
 export type LogEntryEditProblem = LogDateProblem | "invalid_rating" | "unknown_log_entry";
 
 export type EditedLogEntry =
-  | { ok: true; logEntry: LogEntry }
-  | { ok: false; error: LogEntryEditProblem };
+  { ok: true; logEntry: LogEntry } | { ok: false; error: LogEntryEditProblem };
 
 // Changes the fields `edit` gives of one of the User's Log Entries, by the same rules as a new
 // one. Its creation time stays, so it keeps its place among same-day entries.

@@ -11,10 +11,7 @@ import { BasePage } from "./BasePage";
 // What a poster's ⋯ menu offers: a bottom sheet on a phone, a dropdown from md. "Add a Note" and
 // "Edit Note" are one item, named after whether the film has a Note.
 export type ListPosterAction =
-  | "Add a Note"
-  | "Edit Note"
-  | "Move to top"
-  | "Remove from collection";
+  "Add a Note" | "Edit Note" | "Move to top" | "Remove from collection";
 
 // What the ⋯ by the List's heading offers. "Share" becomes "Share Link" once the List is shared.
 export type ListAction =

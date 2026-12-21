@@ -16,9 +16,7 @@ import { Poster } from "./Poster";
 // What a built Media Type's tile knows of its Library: nothing yet, its counts and covers, or
 // that it couldn't load them.
 export type TileState =
-  | { status: "loading" }
-  | { status: "loaded"; tile: LibraryTile }
-  | { status: "failed" };
+  { status: "loading" } | { status: "loaded"; tile: LibraryTile } | { status: "failed" };
 
 // A built Media Type's tile in Saved: its icon, its name, the counts of its tabs and a fan of
 // the covers last added to its Backlog. The name is the link that opens the Media Type's page, and
