@@ -194,7 +194,7 @@ test("Watched filters by genre, decade and Rating at once, kept across a reload 
   loggedInUi: ui,
 }) => {
   await fillExperienced(api);
-  const { libraryPage, filmPage } = ui;
+  const { libraryPage, mediaItemPage } = ui;
   await libraryPage.goto("Watched");
 
   await libraryPage.chip("Rating").click();
@@ -230,7 +230,7 @@ test("Watched filters by genre, decade and Rating at once, kept across a reload 
   await expect(libraryPage.posters("Watched")).toHaveText(inOrder(["Dust Road"]));
 
   await libraryPage.poster("Watched", "Dust Road").link.click();
-  await expect(filmPage.heading).toContainText("Dust Road");
+  await expect(mediaItemPage.heading).toContainText("Dust Road");
   await page.goBack();
   await expect(page).toHaveURL(filtered);
   await expect(libraryPage.posters("Watched")).toHaveText(inOrder(["Dust Road"]));

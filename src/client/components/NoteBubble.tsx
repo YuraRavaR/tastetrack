@@ -10,7 +10,7 @@ const bubbleClass =
   "before:absolute before:-top-1.25 before:left-3.5 before:size-2.5 before:rotate-45 " +
   "before:bg-muted md:before:left-4";
 
-// A Note under its film's poster, in a bubble. A Note longer than three lines at the current
+// A Note under its Media Item's poster, in a bubble. A Note longer than three lines at the current
 // width is cut at three, and then the whole bubble is a button: More opens it, Less cuts it again.
 // Screen readers hear whose Note it is first.
 export function NoteBubble({ note, ownerName }: { note: string; ownerName: string }) {

@@ -12,11 +12,11 @@ import { mediaWord, progressWord } from "../i18n/media-words";
 import { t } from "../i18n/t";
 import { userTimeZone, userToday } from "../log/user-day";
 import { BookProgressPanel } from "./BookProgress";
-import { FilmListsDialog, type ListsFilm } from "./FilmListsDialog";
 import { InProgressCard } from "./InProgressCard";
 import { MediaItemLogEntryDialog } from "./LogEntryDialog";
+import { type ListsMediaItem, MediaItemListsDialog } from "./MediaItemListsDialog";
 import { SeriesProgressPanel } from "./SeriesProgress";
-import { type FilmAction, FilmActionMessage, Toast } from "./Toast";
+import { type MediaItemAction, MediaItemActionMessage, Toast } from "./Toast";
 import { WatchMoreDialog } from "./WatchMoreDialog";
 
 type PlanError = "backlog_full" | "unavailable";
@@ -31,7 +31,7 @@ type ActionError = PlanError | "startFailed" | "stopFailed" | "progressFailed";
 // Planned or started. A series already logged starts where the User picks in Watch more.
 // `onChanged` reloads the page for a new Log Entry or a change to In Progress, and `onPlanned`
 // tells it whether the Media Item is on the Backlog now.
-export function FilmActions({
+export function MediaItemActions({
   history,
   onChanged,
   onPlanned,
@@ -43,7 +43,9 @@ export function FilmActions({
   const { mediaItem, logEntries, inBacklog, inProgress } = history;
   const { mediaType } = mediaItem;
   const backlogName = mediaWord(mediaType, "backlog");
-  const film = mediaItem.metadata ? filmLabel(mediaItem.metadata) : mediaWord(mediaType, "unknown");
+  const label = mediaItem.metadata
+    ? filmLabel(mediaItem.metadata)
+    : mediaWord(mediaType, "unknown");
   const experienced = logEntries.length > 0;
   const loggable = can(mediaType, "log");
   const progressable = canProgress(mediaType);
@@ -55,10 +57,10 @@ export function FilmActions({
   const [finishing, setFinishing] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [watchingMore, setWatchingMore] = useState(false);
-  const [listing, setListing] = useState<ListsFilm | null>(null);
+  const [listing, setListing] = useState<ListsMediaItem | null>(null);
   const [planning, setPlanning] = useState(false);
   const [planError, setActionError] = useState<ActionError | null>(null);
-  const [lastAction, setLastAction] = useState<FilmAction | null>(null);
+  const [lastAction, setLastAction] = useState<MediaItemAction | null>(null);
 
   async function togglePlanned() {
     const adding = !inBacklog;
@@ -125,7 +127,7 @@ export function FilmActions({
     });
   }
 
-  // Puts a logged film back on the Backlog where it was, with its Note.
+  // Puts a logged Media Item back on the Backlog where it was, with its Note.
   async function undo(mediaItemId: number, removed: RemovedListItem) {
     setActionError(null);
     const outcome = await api.plan({ mediaItemId, ...removed });
@@ -178,7 +180,7 @@ export function FilmActions({
               mediaItem.mediaType === "book" && (
                 <BookProgressPanel
                   mediaItemId={mediaItem.id}
-                  title={mediaItem.metadata?.title ?? film}
+                  title={mediaItem.metadata?.title ?? label}
                   inProgress={inProgress}
                   onChanged={onChanged}
                 />
@@ -235,10 +237,10 @@ export function FilmActions({
               !progressable && "col-span-2",
               started && "justify-self-start px-4",
             )}
-            onClick={() => setListing({ label: film, mediaType, mediaItem: async () => mediaItem })}
+            onClick={() => setListing({ label, mediaType, mediaItem: async () => mediaItem })}
           >
             <ListPlus aria-hidden />
-            {t("filmLists.open")}
+            {t("mediaItemLists.open")}
           </Button>
         )}
       </div>
@@ -270,12 +272,12 @@ export function FilmActions({
           }}
         />
       )}
-      <FilmListsDialog film={listing} onClose={() => setListing(null)} />
+      <MediaItemListsDialog listing={listing} onClose={() => setListing(null)} />
       <Toast onDismiss={() => setLastAction(null)}>
         {lastAction && (
-          <FilmActionMessage
+          <MediaItemActionMessage
             action={lastAction}
-            film={film}
+            title={label}
             mediaType={mediaType}
             onUndo={undo}
             onUndoStart={undoStart}
@@ -287,7 +289,7 @@ export function FilmActions({
 
   function actionErrorMessage(error: ActionError): string {
     if (error === "backlog_full") return mediaWord(mediaType, "backlogFull", { max: maxListItems });
-    if (error === "progressFailed") return t("progress.saveFailed", { film });
+    if (error === "progressFailed") return t("progress.saveFailed", { title: label });
     if ((error === "startFailed" || error === "stopFailed") && progressable) {
       return progressWord(mediaType, error);
     }

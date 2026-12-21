@@ -16,7 +16,7 @@ import { MediaItemLogEntryDialog } from "./LogEntryDialog";
 import { Poster } from "./Poster";
 import { EpisodeMeter } from "./ProgressMeter";
 import { episodeLabel } from "./SeriesProgress";
-import { type FilmAction, FilmActionMessage, Toast } from "./Toast";
+import { type MediaItemAction, MediaItemActionMessage, Toast } from "./Toast";
 
 // A series' Library item.
 type SeriesInProgress = LibraryItem & { mediaItem: Series };
@@ -32,7 +32,7 @@ function labelOf({ metadata }: Series): string {
 // What the toast under the rows says: a save that failed, or what followed from Finished.
 type ToastContent = { series: Series } & (
   | { kind: "saveFailed" }
-  | { kind: "action"; action: FilmAction }
+  | { kind: "action"; action: MediaItemAction }
 );
 
 // The series a User is watching, one row each (`docs/mockups/series-progress/`), on Saved under
@@ -112,11 +112,11 @@ export function WatchingRows({
       <Toast onDismiss={() => setSaid(null)}>
         {said &&
           (said.kind === "saveFailed" ? (
-            <p>{t("progress.saveFailed", { film: labelOf(said.series) })}</p>
+            <p>{t("progress.saveFailed", { title: labelOf(said.series) })}</p>
           ) : (
-            <FilmActionMessage
+            <MediaItemActionMessage
               action={said.action}
-              film={labelOf(said.series)}
+              title={labelOf(said.series)}
               mediaType="series"
               onUndo={(_, removed) => undo(said.series, removed)}
             />
@@ -179,7 +179,7 @@ function WatchingRow({
         <Button
           variant="ghost"
           className={zone}
-          aria-label={t("progress.markFilmWatched", { episode: episodeLabel(next), film: title })}
+          aria-label={t("progress.markMediaItemWatched", { episode: episodeLabel(next), title })}
           title={t("progress.markWatched", { episode: episodeLabel(next) })}
           onClick={() => markWatched(next)}
         >
@@ -191,7 +191,7 @@ function WatchingRow({
         <Button
           variant="ghost"
           className={zone}
-          aria-label={t("progress.finishFilm", { film: title })}
+          aria-label={t("progress.finishMediaItem", { title })}
           onClick={onFinish}
         >
           <span className="flex h-9 items-center rounded-full bg-primary px-3.5 font-semibold text-primary-foreground text-sm">

@@ -1,9 +1,9 @@
 import { step } from "../../step";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { FilmListsDialog } from "../components/FilmListsDialog";
 import { ItemHistoryRow } from "../components/ItemHistoryRow";
 import { LogEntryDialog } from "../components/LogEntryDialog";
 import { ManualMediaItemDialog } from "../components/ManualMediaItemDialog";
+import { MediaItemListsDialog } from "../components/MediaItemListsDialog";
 import { ScopedComponent } from "../components/ScopedComponent";
 import { Toast } from "../components/Toast";
 import { BasePage } from "./BasePage";
@@ -173,12 +173,12 @@ class AboutBlock extends ScopedComponent {
 
 // A Media Item's page: its banner, the actions on it, the tiles and its History, its Log Entries
 // and the User's Thoughts in one list.
-export class FilmPage extends BasePage<[mediaItemId: number]> {
+export class MediaItemPage extends BasePage<[mediaItemId: number]> {
   path(mediaItemId: number) {
     return `/items/${mediaItemId}`;
   }
 
-  // Any film's address, for a test that doesn't know which film it opened.
+  // Any Media Item's address, for a test that doesn't know which one it opened.
   readonly anyPath = /\/items\/\d+$/;
 
   readonly heading = this.main.getByRole("heading", { level: 1 });
@@ -364,7 +364,7 @@ export class FilmPage extends BasePage<[mediaItemId: number]> {
     this.page.getByRole("alertdialog", { name: "Delete this thought?" }),
   );
 
-  // Any text on the page, such as the film's runtime and genres.
+  // Any text on the page, such as a film's runtime and genres.
   text(content: string) {
     return this.main.getByText(content);
   }
@@ -428,20 +428,24 @@ export class FilmPage extends BasePage<[mediaItemId: number]> {
     return new ThoughtDialog(this.page.getByRole("dialog", { name, exact: true }));
   }
 
-  // Named after the film, or "Edit your entry for Alien" when it edits a Log Entry.
+  // Named after the Media Item, or "Edit your entry for Alien" when it edits a Log Entry.
   logEntryDialog(name: string) {
     return new LogEntryDialog(this.page.getByRole("dialog", { name, exact: true }));
   }
 
-  editFilmDialog(filmLabel: string) {
-    return new ManualMediaItemDialog(this.page.getByRole("dialog", { name: `Edit ${filmLabel}` }));
+  editMediaItemDialog(mediaItemLabel: string) {
+    return new ManualMediaItemDialog(
+      this.page.getByRole("dialog", { name: `Edit ${mediaItemLabel}` }),
+    );
   }
 
-  deleteFilmDialog(filmLabel: string) {
-    return new ConfirmDialog(this.page.getByRole("alertdialog", { name: `Delete ${filmLabel}?` }));
+  deleteMediaItemDialog(mediaItemLabel: string) {
+    return new ConfirmDialog(
+      this.page.getByRole("alertdialog", { name: `Delete ${mediaItemLabel}?` }),
+    );
   }
 
-  filmListsDialog(filmLabel: string) {
-    return new FilmListsDialog(FilmListsDialog.named(this.page, filmLabel));
+  mediaItemListsDialog(mediaItemLabel: string) {
+    return new MediaItemListsDialog(MediaItemListsDialog.named(this.page, mediaItemLabel));
   }
 }

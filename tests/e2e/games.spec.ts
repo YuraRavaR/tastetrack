@@ -129,26 +129,29 @@ test("a game found in Search opens its page, with its art, its facts, About and 
   loggedInApi: api,
 }) => {
   const game = await witcher3(api);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("witcher 3", "game");
 
   await searchPage.igdbResults.link("The Witcher 3: Wild Hunt").click();
 
-  await expect(page).toHaveURL(filmPage.path(game.id));
+  await expect(page).toHaveURL(mediaItemPage.path(game.id));
   // Its title has no year, which leads the facts line.
-  await expect(filmPage.heading).toHaveText("The Witcher 3: Wild Hunt");
-  await expect(filmPage.text("2015 · CD Projekt RED · PC, PS4, PS5 +4")).toBeVisible();
+  await expect(mediaItemPage.heading).toHaveText("The Witcher 3: Wild Hunt");
+  await expect(mediaItemPage.text("2015 · CD Projekt RED · PC, PS4, PS5 +4")).toBeVisible();
   await expect(page).toHaveTitle("The Witcher 3: Wild Hunt (2015) · TasteTrack");
-  await expect(filmPage.pictureSource).toHaveAttribute("srcset", game.metadata.backdropUrls.large);
-  await expect(filmPage.posterImage(game.metadata.coverUrls.large)).toBeVisible();
-  await expect(filmPage.about.text(/^The Witcher 3: Wild Hunt is/)).toBeVisible();
-  await expect(filmPage.about.creditLabels).toHaveText(["Genres"]);
-  await expect(filmPage.about.creditNames).toHaveText(["Role-playing (RPG), Adventure"]);
-  await expect(filmPage.igdbLink).toHaveAttribute("href", game.metadata.url);
-  await expect(filmPage.igdbLink).toHaveAttribute("target", "_blank");
+  await expect(mediaItemPage.pictureSource).toHaveAttribute(
+    "srcset",
+    game.metadata.backdropUrls.large,
+  );
+  await expect(mediaItemPage.posterImage(game.metadata.coverUrls.large)).toBeVisible();
+  await expect(mediaItemPage.about.text(/^The Witcher 3: Wild Hunt is/)).toBeVisible();
+  await expect(mediaItemPage.about.creditLabels).toHaveText(["Genres"]);
+  await expect(mediaItemPage.about.creditNames).toHaveText(["Role-playing (RPG), Adventure"]);
+  await expect(mediaItemPage.igdbLink).toHaveAttribute("href", game.metadata.url);
+  await expect(mediaItemPage.igdbLink).toHaveAttribute("target", "_blank");
   // Before a first Played: Played, Want to play, Start playing and Add to collection, and an
   // empty History with Add a thought.
-  await expect(filmPage.buttons).toHaveText([
+  await expect(mediaItemPage.buttons).toHaveText([
     "More",
     "Played",
     "Want to play",
@@ -157,11 +160,11 @@ test("a game found in Search opens its page, with its art, its facts, About and 
     "Add a thought",
   ]);
   await expect(
-    filmPage.text(
+    mediaItemPage.text(
       "Mark it Played to keep the date, Rating and Review here, or add a thought at any time, even before you play.",
     ),
   ).toBeVisible();
-  await expect(filmPage.main).not.toContainText(otherWording);
+  await expect(mediaItemPage.main).not.toContainText(otherWording);
 });
 
 test("a game without art shows its cover blurred, and one without a cover a cover set in type with its developer", async ({
@@ -170,18 +173,18 @@ test("a game without art shows its cover blurred, and one without a cover a cove
 }) => {
   const noArt = await finalFantasy7(api);
   const noCover = await spiritGlaive(api);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(noArt.id);
-  await expect(filmPage.heading).toHaveText("Final Fantasy VII");
-  await expect(filmPage.pictureSource).toHaveCount(0);
-  await expect(filmPage.pictureImage).toHaveAttribute("src", noArt.metadata.coverUrls.large);
+  await mediaItemPage.goto(noArt.id);
+  await expect(mediaItemPage.heading).toHaveText("Final Fantasy VII");
+  await expect(mediaItemPage.pictureSource).toHaveCount(0);
+  await expect(mediaItemPage.pictureImage).toHaveAttribute("src", noArt.metadata.coverUrls.large);
 
-  await filmPage.goto(noCover.id);
-  await expect(filmPage.heading).toHaveText("Spirit Glaive");
-  await expect(filmPage.picture).toHaveCount(0);
-  await expect(filmPage.noCoverPlaceholder).toHaveText("Spirit GlaiveAdamKruschwitz");
-  await expect(filmPage.text("2017 · AdamKruschwitz · PC")).toBeVisible();
+  await mediaItemPage.goto(noCover.id);
+  await expect(mediaItemPage.heading).toHaveText("Spirit Glaive");
+  await expect(mediaItemPage.picture).toHaveCount(0);
+  await expect(mediaItemPage.noCoverPlaceholder).toHaveText("Spirit GlaiveAdamKruschwitz");
+  await expect(mediaItemPage.text("2017 · AdamKruschwitz · PC")).toBeVisible();
 });
 
 test("the Games tile counts its tabs and fans out the Backlog, and the tabs say Backlog, Playing and Played", async ({
@@ -236,22 +239,22 @@ test("Start playing makes a game Playing, which Saved lists under Playing now, a
   const stalkerItem = await stalker(api);
   await startPlaying(api, stalkerItem.id, "2026-11-03");
   await plan(api, witcher.id);
-  const { filmPage, savedPage, libraryPage } = ui;
-  await filmPage.goto(witcher.id);
+  const { mediaItemPage, savedPage, libraryPage } = ui;
+  await mediaItemPage.goto(witcher.id);
 
-  await filmPage.startPlayingButton.click();
+  await mediaItemPage.startPlayingButton.click();
 
-  const card = filmPage.playingCard;
+  const card = mediaItemPage.playingCard;
   await expect(card.root).toBeVisible();
   await expect(
-    filmPage.toast.message("Started playing The Witcher 3: Wild Hunt (2015)."),
+    mediaItemPage.toast.message("Started playing The Witcher 3: Wild Hunt (2015)."),
   ).toBeVisible();
   // While Playing, only Add to collection stays under the card.
   await expect(card.finishedButton).toBeVisible();
-  await expect(filmPage.playedButton).toHaveCount(0);
-  await expect(filmPage.onBacklogButton).toHaveCount(0);
-  await expect(filmPage.startPlayingButton).toHaveCount(0);
-  await expect(filmPage.addToListButton).toBeVisible();
+  await expect(mediaItemPage.playedButton).toHaveCount(0);
+  await expect(mediaItemPage.onBacklogButton).toHaveCount(0);
+  await expect(mediaItemPage.startPlayingButton).toHaveCount(0);
+  await expect(mediaItemPage.addToListButton).toBeVisible();
 
   await savedPage.goto();
   await expect(savedPage.tile("Games").link).toHaveAccessibleDescription(
@@ -262,18 +265,18 @@ test("Start playing makes a game Playing, which Saved lists under Playing now, a
     /^S\.T\.A\.L\.K\.E\.R\.: Shadow of Chernobyl\s*GSC Game World · since Nov 3$/,
   ]);
   await savedPage.playingNowRow("The Witcher 3: Wild Hunt").click();
-  await expect(page).toHaveURL(filmPage.path(witcher.id));
+  await expect(page).toHaveURL(mediaItemPage.path(witcher.id));
 
   await card.stopPlayingButton.click();
   await expect(
-    filmPage.toast.message("Stopped playing The Witcher 3: Wild Hunt (2015)."),
+    mediaItemPage.toast.message("Stopped playing The Witcher 3: Wild Hunt (2015)."),
   ).toBeVisible();
-  await expect(filmPage.startPlayingButton).toBeVisible();
-  await expect(filmPage.historyRows).toHaveCount(0);
+  await expect(mediaItemPage.startPlayingButton).toBeVisible();
+  await expect(mediaItemPage.historyRows).toHaveCount(0);
 
-  await filmPage.goto(stalkerItem.id);
-  await filmPage.playingCard.stopPlayingButton.click();
-  await expect(filmPage.startPlayingButton).toBeVisible();
+  await mediaItemPage.goto(stalkerItem.id);
+  await mediaItemPage.playingCard.stopPlayingButton.click();
+  await expect(mediaItemPage.startPlayingButton).toBeVisible();
   await savedPage.goto();
   // With nothing left in the Library, the tile says so.
   await expect(savedPage.tile("Games").link).toHaveAccessibleDescription("Nothing saved yet.");
@@ -288,16 +291,16 @@ test("Undo takes back Start playing, and puts the game back on the Backlog", asy
 }) => {
   const witcher = await witcher3(api);
   await plan(api, witcher.id);
-  const { filmPage } = ui;
-  await filmPage.goto(witcher.id);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(witcher.id);
 
-  await filmPage.startPlayingButton.click();
-  await expect(filmPage.playingCard.root).toBeVisible();
-  await filmPage.toast.undo();
+  await mediaItemPage.startPlayingButton.click();
+  await expect(mediaItemPage.playingCard.root).toBeVisible();
+  await mediaItemPage.toast.undo();
 
-  await expect(filmPage.playingCard.root).toHaveCount(0);
-  await expect(filmPage.onBacklogButton).toBeVisible();
-  await expect(filmPage.startPlayingButton).toBeVisible();
+  await expect(mediaItemPage.playingCard.root).toHaveCount(0);
+  await expect(mediaItemPage.onBacklogButton).toBeVisible();
+  await expect(mediaItemPage.startPlayingButton).toBeVisible();
 });
 
 test("Finished records a Log Entry and ends Playing, and a second Played starts as a Replay", async ({
@@ -306,29 +309,29 @@ test("Finished records a Log Entry and ends Playing, and a second Played starts 
 }) => {
   const witcher = await witcher3(api);
   await startPlaying(api, witcher.id, "2026-11-03");
-  const { filmPage } = ui;
-  await filmPage.goto(witcher.id);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(witcher.id);
 
-  await filmPage.playingCard.finishedButton.click();
-  const dialog = filmPage.logEntryDialog("The Witcher 3: Wild Hunt");
+  await mediaItemPage.playingCard.finishedButton.click();
+  const dialog = mediaItemPage.logEntryDialog("The Witcher 3: Wild Hunt");
   await dialog.rate("5 stars");
   await dialog.save();
 
-  await expect(filmPage.playingCard.root).toHaveCount(0);
-  await expect(filmPage.historyRows).toHaveCount(1);
-  await expect(filmPage.watchedStat).toHaveText("Once");
-  await expect(filmPage.statNames).toHaveText(["Played", "Your rating", "First played"]);
-  await expect(filmPage.startReplayingButton).toBeVisible();
+  await expect(mediaItemPage.playingCard.root).toHaveCount(0);
+  await expect(mediaItemPage.historyRows).toHaveCount(1);
+  await expect(mediaItemPage.watchedStat).toHaveText("Once");
+  await expect(mediaItemPage.statNames).toHaveText(["Played", "Your rating", "First played"]);
+  await expect(mediaItemPage.startReplayingButton).toBeVisible();
 
-  await filmPage.playedAgainButton.click();
+  await mediaItemPage.playedAgainButton.click();
   await expect(dialog.kindLabel("Played again")).toBeVisible();
   await expect(dialog.gameRevisitSwitch).toBeChecked();
   await dialog.rate("4.5 stars");
   await dialog.save();
-  await expect(filmPage.historyRows).toHaveCount(2);
-  await expect(filmPage.historyRow(0).gameRevisitBadge).toBeVisible();
-  await expect(filmPage.historyRow(1).gameRevisitBadge).toHaveCount(0);
-  await expect(filmPage.watchedStat).toHaveText("Twice");
+  await expect(mediaItemPage.historyRows).toHaveCount(2);
+  await expect(mediaItemPage.historyRow(0).gameRevisitBadge).toBeVisible();
+  await expect(mediaItemPage.historyRow(1).gameRevisitBadge).toHaveCount(0);
+  await expect(mediaItemPage.watchedStat).toHaveText("Twice");
 });
 
 test("a User picks Games in Collections, makes a Collection of games, fills it and shares it", async ({
@@ -379,7 +382,7 @@ test("a game IGDB doesn't have is added by hand with a title, an Original Title 
   page,
   loggedInUi: ui,
 }) => {
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("відьмак", "game");
 
   await searchPage.addManuallyButton.click();
@@ -397,13 +400,15 @@ test("a game IGDB doesn't have is added by hand with a title, an Original Title 
   await expect(added.addedByYouLabel).toBeVisible();
   await expect(added.text("2016")).toBeVisible();
   await searchPage.igdbResults.link("Козаки 3 (Cossacks 3)").click();
-  await expect(page).toHaveURL(filmPage.anyPath);
-  await expect(filmPage.heading).toHaveText("Козаки 3 (Cossacks 3)");
-  await expect(filmPage.text("2016")).toBeVisible();
-  await expect(filmPage.text("You added this game manually. Only you can see it.")).toBeVisible();
-  await expect(filmPage.editGameButton).toBeVisible();
-  await expect(filmPage.igdbLink).toHaveCount(0);
-  await expect(filmPage.noCoverPlaceholder).toHaveText("Козаки 3");
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
+  await expect(mediaItemPage.heading).toHaveText("Козаки 3 (Cossacks 3)");
+  await expect(mediaItemPage.text("2016")).toBeVisible();
+  await expect(
+    mediaItemPage.text("You added this game manually. Only you can see it."),
+  ).toBeVisible();
+  await expect(mediaItemPage.editGameButton).toBeVisible();
+  await expect(mediaItemPage.igdbLink).toHaveCount(0);
+  await expect(mediaItemPage.noCoverPlaceholder).toHaveText("Козаки 3");
 });
 
 test("on a phone a game's row has a larger cover, its page the art edge to edge, and Saved two tiles to a row", async ({
@@ -411,7 +416,7 @@ test("on a phone a game's row has a larger cover, its page the art edge to edge,
   loggedInUi: ui,
   loggedInApi: api,
 }) => {
-  const { searchPage, filmPage, savedPage } = ui;
+  const { searchPage, mediaItemPage, savedPage } = ui;
   await page.setViewportSize(phone);
   await searchPage.goto("witcher 3", "game");
 
@@ -422,10 +427,10 @@ test("on a phone a game's row has a larger cover, its page the art edge to edge,
   // A long title in Playing now is cut, not widening the page.
   await startPlaying(api, (await stalker(api)).id, "2026-11-03");
 
-  await filmPage.goto(witcher.id);
+  await mediaItemPage.goto(witcher.id);
   const [picture, cover] = await Promise.all([
-    box(filmPage.picture),
-    box(filmPage.posterImage(witcher.metadata.coverUrls.large)),
+    box(mediaItemPage.picture),
+    box(mediaItemPage.posterImage(witcher.metadata.coverUrls.large)),
   ]);
   expect([picture.x, picture.width]).toEqual([0, phone.width]);
   expect([cover.width, cover.height]).toEqual([104, 156]);

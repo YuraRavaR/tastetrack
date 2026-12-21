@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export interface Segment {
   to: string;
   label: string;
-  // Shown muted after the label, such as how many films a tab holds; none while unknown.
+  // Shown muted after the label, such as how many Media Items a tab holds; none while unknown.
   count?: number;
   current: boolean;
 }

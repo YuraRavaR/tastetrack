@@ -36,7 +36,7 @@ The `@smoke` tests also run in the `mobile` project, on an iPhone in WebKit, so 
 
 ### Pages
 
-- `ui` has one field per page, named for the page: `ui.loginPage`, `ui.filmPage`.
+- `ui` has one field per page, named for the page: `ui.loginPage`, `ui.mediaItemPage`.
 - A page extends `BasePage<Params>`, where `Params` is what its address needs: `BasePage<[mediaItemId: number]>`, `BasePage<[query?: string]>`, nothing for most pages. `path(...params)` is the address and `goto(...params)` opens it, so a spec checks the tab with `expect(page).toHaveURL(ui.listPage.path(list.id))`. An address no page covers opens with `ui.goto(path)`.
 - `BasePage` holds the frame `AppLayout` renders, and only that: `header`, `mainNav`, `navigations`, `main`, `footer`. A spec reaches the frame through the page the tab is on: `ui.listsPage.header.accountMenu.logOut()`. A part only some pages show, such as a toast or a dialog, belongs to those pages.
 
@@ -44,7 +44,7 @@ The `@smoke` tests also run in the `mobile` project, on an iPhone in WebKit, so 
 
 - A part inside one element, such as a section, a row or a dialog, extends `ScopedComponent` and searches inside `root`. A part that reaches outside its element, as the account menu does, extends `BaseComponent`.
 - A component takes the client's name for it: `LogEntryDialog`, `ItemHistoryRow`, `ShareLinkDialog`. One a single page uses lives in that page's file; `components/` holds what several pages share.
-- A dialog named after its film or List comes from a factory on the page that opens it: `filmPage.logEntryDialog("Alien")`. Two pages may each keep a one-line factory for the same component; extract it once it carries logic.
+- A dialog named after its Media Item or List comes from a factory on the page that opens it: `mediaItemPage.logEntryDialog("Alien")`. Two pages may each keep a one-line factory for the same component; extract it once it carries logic.
 
 ### Members
 

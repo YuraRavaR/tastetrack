@@ -41,13 +41,13 @@ for (const [device, viewport] of devices) {
   }) => {
     if (viewport) await page.setViewportSize(viewport);
     const film = await alien(api);
-    const { filmPage } = ui;
-    const dialog = filmPage.thoughtDialog("Alien");
-    await filmPage.goto(film.id);
-    await expect(filmPage.historyHeading).toBeVisible();
-    await expect(filmPage.emptyHistoryMessage).toBeVisible();
+    const { mediaItemPage } = ui;
+    const dialog = mediaItemPage.thoughtDialog("Alien");
+    await mediaItemPage.goto(film.id);
+    await expect(mediaItemPage.historyHeading).toBeVisible();
+    await expect(mediaItemPage.emptyHistoryMessage).toBeVisible();
 
-    await filmPage.addThoughtButton.click();
+    await mediaItemPage.addThoughtButton.click();
 
     await expect(dialog.kindLabel).toHaveText("New thought");
     await expect(dialog.textInput).toBeFocused();
@@ -65,14 +65,14 @@ for (const [device, viewport] of devices) {
     await dialog.save();
 
     await expect(dialog.root).toBeHidden();
-    await expect(filmPage.emptyHistoryMessage).toBeHidden();
-    await expect(filmPage.historyRows).toHaveCount(1);
-    const row = filmPage.thoughtRow(0);
+    await expect(mediaItemPage.emptyHistoryMessage).toBeHidden();
+    await expect(mediaItemPage.historyRows).toHaveCount(1);
+    const row = mediaItemPage.thoughtRow(0);
     await expect(row.image("Thought")).toBeVisible();
     await expect(row.text("Nov 10, 2026")).toBeVisible();
     await expect(row.root).toHaveText(/^Nov 10, 2026Olena says\nit's her favourite\.$/);
 
-    await filmPage.chooseThoughtAction("Nov 10, 2026", "Edit");
+    await mediaItemPage.chooseThoughtAction("Nov 10, 2026", "Edit");
 
     await expect(dialog.kindLabel).toHaveText("Edit thought");
     await expect(dialog.textInput).toHaveValue("Olena says\nit's her favourite.");
@@ -90,18 +90,18 @@ for (const [device, viewport] of devices) {
       "italic",
     );
 
-    await filmPage.chooseThoughtAction("Nov 10, 2026", "Edit");
+    await mediaItemPage.chooseThoughtAction("Nov 10, 2026", "Edit");
     await dialog.deleteButton.click();
-    await expect(filmPage.deleteThoughtDialog.root).toContainText(
+    await expect(mediaItemPage.deleteThoughtDialog.root).toContainText(
       "Your thought of Nov 10, 2026 about Alien will be removed for good.",
     );
-    await filmPage.deleteThoughtDialog.confirm("Delete");
+    await mediaItemPage.deleteThoughtDialog.confirm("Delete");
 
-    await expect(filmPage.deleteThoughtDialog.root).toBeHidden();
+    await expect(mediaItemPage.deleteThoughtDialog.root).toBeHidden();
     await expect(dialog.root).toBeHidden();
-    await expect(filmPage.emptyHistoryMessage).toBeVisible();
+    await expect(mediaItemPage.emptyHistoryMessage).toBeVisible();
     await page.reload();
-    await expect(filmPage.emptyHistoryMessage).toBeVisible();
+    await expect(mediaItemPage.emptyHistoryMessage).toBeVisible();
   });
 }
 
@@ -110,10 +110,10 @@ test("a Thought's text holds up to 2,000 characters, with a counter from 1,800",
   loggedInUi: ui,
 }) => {
   const film = await alien(api);
-  const { filmPage } = ui;
-  const dialog = filmPage.thoughtDialog("Alien");
-  await filmPage.goto(film.id);
-  await filmPage.addThoughtButton.click();
+  const { mediaItemPage } = ui;
+  const dialog = mediaItemPage.thoughtDialog("Alien");
+  await mediaItemPage.goto(film.id);
+  await mediaItemPage.addThoughtButton.click();
 
   await dialog.write("a".repeat(1_799));
   await expect(dialog.text(/\/ 2,000$/)).toBeHidden();
@@ -134,11 +134,11 @@ test("a Thought on a series being watched carries its episode, which the User ca
 }) => {
   const series = await chernobyl(api);
   await startWith(api, series.id, { mediaType: "series", season: 1, episode: 3 });
-  const { filmPage } = ui;
-  const dialog = filmPage.thoughtDialog("Chernobyl");
-  await filmPage.goto(series.id);
+  const { mediaItemPage } = ui;
+  const dialog = mediaItemPage.thoughtDialog("Chernobyl");
+  await mediaItemPage.goto(series.id);
 
-  await filmPage.addThoughtButton.click();
+  await mediaItemPage.addThoughtButton.click();
 
   await expect(dialog.progress).toBeVisible();
   await expect(dialog.text("S1 · E3")).toBeVisible();
@@ -146,11 +146,11 @@ test("a Thought on a series being watched carries its episode, which the User ca
   await dialog.write("The control room scene.");
   await dialog.save();
 
-  const first = filmPage.thoughtRow(0);
+  const first = mediaItemPage.thoughtRow(0);
   await expect(first.text("while watching")).toBeVisible();
   await expect(first.text("S1 · E3", { exact: true })).toBeVisible();
 
-  await filmPage.addThoughtButton.click();
+  await mediaItemPage.addThoughtButton.click();
   await dialog.removeEpisodeButton.click();
 
   await expect(dialog.text("None on this thought")).toBeVisible();
@@ -158,8 +158,8 @@ test("a Thought on a series being watched carries its episode, which the User ca
   await dialog.write("No episode on this one.");
   await dialog.save();
 
-  await expect(filmPage.historyRows).toHaveCount(2);
-  const second = filmPage.thoughtRow(0);
+  await expect(mediaItemPage.historyRows).toHaveCount(2);
+  const second = mediaItemPage.thoughtRow(0);
   await expect(second.text("No episode on this one.")).toBeVisible();
   await expect(second.text("while watching")).toBeVisible();
   await expect(second.text(/^S\d+ · E\d+$/)).toBeHidden();
@@ -171,11 +171,11 @@ test("a quote from a book being read keeps the page the User changes it to", asy
 }) => {
   const book = await tyhrolovy(api);
   await startWith(api, book.id, bookProgress(142, 272));
-  const { filmPage } = ui;
-  const dialog = filmPage.thoughtDialog("Тигролови");
-  await filmPage.goto(book.id);
+  const { mediaItemPage } = ui;
+  const dialog = mediaItemPage.thoughtDialog("Тигролови");
+  await mediaItemPage.goto(book.id);
 
-  await filmPage.addThoughtButton.click();
+  await mediaItemPage.addThoughtButton.click();
 
   await expect(dialog.text("p. 142")).toBeVisible();
   await expect(dialog.text("From Reading")).toBeVisible();
@@ -195,7 +195,7 @@ test("a quote from a book being read keeps the page the User changes it to", asy
   await dialog.quoteSwitch.click();
   await dialog.save();
 
-  const row = filmPage.thoughtRow(0);
+  const row = mediaItemPage.thoughtRow(0);
   await expect(row.image("Quote")).toBeVisible();
   await expect(row.text("while reading")).toBeVisible();
   await expect(row.text("p. 150", { exact: true })).toBeVisible();
@@ -220,11 +220,11 @@ for (const [device, viewport] of devices) {
     await keepThought(api, book.id, { text: "Still thinking about it.", date: "2024-02-04" });
     const undated = api.log.createLogEntry({ mediaItemId: book.id, rating: 3 }, at(minutesAgo(20)));
     await expectBody(undated, 201);
-    const { filmPage } = ui;
+    const { mediaItemPage } = ui;
 
-    await filmPage.goto(book.id);
+    await mediaItemPage.goto(book.id);
 
-    await expect(filmPage.historyRows).toHaveText([
+    await expect(mediaItemPage.historyRows).toHaveText([
       /^Feb 4, 2024after readingStill thinking about it\.$/,
       /^Feb 2, 2024.*Strange and very good\.$/,
       /^Jan 10, 2024while on your Reading listMarta: read it in one go\.$/,
@@ -238,17 +238,17 @@ test("History's empty state says a Thought can come before the first Reading", a
   loggedInUi: ui,
 }) => {
   const book = await tyhrolovy(api);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(book.id);
+  await mediaItemPage.goto(book.id);
 
-  await expect(filmPage.emptyHistoryMessage).toBeVisible();
+  await expect(mediaItemPage.emptyHistoryMessage).toBeVisible();
   await expect(
-    filmPage.emptyHistoryHint(
+    mediaItemPage.emptyHistoryHint(
       "Mark it Read to keep the date, Rating and Review here, or add a thought at any time, even before you read.",
     ),
   ).toBeVisible();
-  await expect(filmPage.addThoughtButton).toBeVisible();
+  await expect(mediaItemPage.addThoughtButton).toBeVisible();
 });
 
 test("after Watched, the film's Watchlist Note is a Thought written while on the Watchlist", async ({
@@ -258,16 +258,16 @@ test("after Watched, the film's Watchlist Note is a Thought written while on the
   const film = await alien(api);
   const planned = { mediaItemId: film.id, note: "Olena says it's her favourite." };
   await expectBody(api.backlog.addBacklogItem(planned, at(minutesAgo(3 * 24 * 60))), 201);
-  const { filmPage } = ui;
-  await filmPage.goto(film.id);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(film.id);
 
-  await filmPage.watchedButton.click();
-  const dialog = filmPage.logEntryDialog("Alien");
+  await mediaItemPage.watchedButton.click();
+  const dialog = mediaItemPage.logEntryDialog("Alien");
   await dialog.rate("4 stars");
   await dialog.save();
 
-  await expect(filmPage.historyRows).toHaveCount(2);
-  const thought = filmPage.thoughtRow(1);
+  await expect(mediaItemPage.historyRows).toHaveCount(2);
+  const thought = mediaItemPage.thoughtRow(1);
   await expect(thought.image("Thought")).toBeVisible();
   await expect(thought.root).toHaveText(/while on your WatchlistOlena says it's her favourite\.$/);
 });

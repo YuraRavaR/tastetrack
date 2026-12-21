@@ -144,10 +144,10 @@
 }
 
 /*
- * A film's backdrop fades into the page. A mask, not an overlay, so it fades to whatever is behind,
- * in either theme; masks read only alpha, so these are opacities, not colours. On a phone only the
- * bottom fades. From sm every edge does: the sides over 18% of the width, the bottom from 45%
- * down, the top barely. Eased stops, so no line shows where a fade starts.
+ * A Media Item's backdrop fades into the page. A mask, not an overlay, so it fades to whatever is
+ * behind, in either theme; masks read only alpha, so these are opacities, not colours. On a phone
+ * only the bottom fades. From sm every edge does: the sides over 18% of the width, the bottom from
+ * 45% down, the top barely. Eased stops, so no line shows where a fade starts.
  */
 @utility backdrop-fade {
   mask-image: linear-gradient(to bottom, rgb(0 0 0) 45%, rgb(0 0 0 / 0) 100%);

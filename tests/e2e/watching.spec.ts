@@ -4,7 +4,7 @@ import { expectBody } from "../support/api/responses";
 import { breakingBad, chernobyl, manualSeries, newSeries } from "../support/scenarios/series";
 import { holdImages } from "../support/scenarios/tmdb";
 import { expect, test } from "../support/ui/fixtures";
-import type { FilmPage } from "../support/ui/pages/FilmPage";
+import type { MediaItemPage } from "../support/ui/pages/MediaItemPage";
 
 // Watching a series: started from its page, kept up with one tap at a time, then finished with a
 // Rating or stopped. Locally the Worker reads a TMDB fake, whose series mirror TMDB as it was on
@@ -51,22 +51,22 @@ for (const [device, viewport] of [
     if (viewport) await page.setViewportSize(viewport);
     const series = await breakingBad(api);
     await expectBody(api.backlog.addBacklogItem({ mediaItemId: series.id }), 201);
-    const { filmPage, libraryPage, savedPage } = ui;
-    const { watchingCard, toast } = filmPage;
+    const { mediaItemPage, libraryPage, savedPage } = ui;
+    const { watchingCard, toast } = mediaItemPage;
     await libraryPage.goto("Watchlist", "series");
     await libraryPage.poster("Watchlist", "Breaking Bad").link.click();
 
-    await filmPage.startWatchingButton.click();
+    await mediaItemPage.startWatchingButton.click();
 
     // A series not yet rated starts with one tap: there is nothing to choose.
-    await expect(filmPage.dialogs).toHaveCount(0);
+    await expect(mediaItemPage.dialogs).toHaveCount(0);
     await expect(watchingCard.root).toContainText("NextS1 · E1Season 1, episode 1 of 7");
     await expect(watchingCard.bar).toHaveAccessibleName("0 of 62 episodes watched");
-    await expect(filmPage.startWatchingButton).toBeHidden();
-    await expect(filmPage.wantToWatchButton).toBeHidden();
-    await expect(filmPage.onWatchlistButton).toBeHidden();
-    await expect(filmPage.watchedButton).toBeHidden();
-    await expect(filmPage.addToListButton).toBeVisible();
+    await expect(mediaItemPage.startWatchingButton).toBeHidden();
+    await expect(mediaItemPage.wantToWatchButton).toBeHidden();
+    await expect(mediaItemPage.onWatchlistButton).toBeHidden();
+    await expect(mediaItemPage.watchedButton).toBeHidden();
+    await expect(mediaItemPage.addToListButton).toBeVisible();
     await expect(toast.message("Started watching Breaking Bad (2008).")).toBeVisible();
     await expect(toast.undoButton).toBeVisible();
 
@@ -87,7 +87,7 @@ for (const [device, viewport] of [
     await expect(row.link).toContainText("Next: S1 · E1");
     await expect(row.bar).toHaveAccessibleName("0 of 62 episodes watched");
     await row.link.click();
-    await expect(page).toHaveURL(filmPage.path(series.id));
+    await expect(page).toHaveURL(mediaItemPage.path(series.id));
   });
 }
 
@@ -97,18 +97,18 @@ test("undoing a start stops watching the series and puts it back on the Watchlis
 }) => {
   const series = await chernobyl(api);
   await expectBody(api.backlog.addBacklogItem({ mediaItemId: series.id }), 201);
-  const { filmPage } = ui;
-  await filmPage.goto(series.id);
-  await filmPage.startWatchingButton.click();
-  await expect(filmPage.watchingCard.root).toBeVisible();
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(series.id);
+  await mediaItemPage.startWatchingButton.click();
+  await expect(mediaItemPage.watchingCard.root).toBeVisible();
 
-  await filmPage.toast.undo();
+  await mediaItemPage.toast.undo();
 
-  await expect(filmPage.watchingCard.root).toBeHidden();
-  await expect(filmPage.onWatchlistButton).toBeVisible();
-  await expect(filmPage.startWatchingButton).toBeVisible();
+  await expect(mediaItemPage.watchingCard.root).toBeHidden();
+  await expect(mediaItemPage.onWatchlistButton).toBeVisible();
+  await expect(mediaItemPage.startWatchingButton).toBeVisible();
   await expect(
-    filmPage.toast.message("Put Chernobyl (2019) back on your Watchlist."),
+    mediaItemPage.toast.message("Put Chernobyl (2019) back on your Watchlist."),
   ).toBeVisible();
 });
 
@@ -182,7 +182,7 @@ test("the check works on the Watching tab and on the series' page, without openi
 }) => {
   const series = await chernobyl(api);
   await watch(api, series.id);
-  const { filmPage, libraryPage } = ui;
+  const { mediaItemPage, libraryPage } = ui;
   await libraryPage.goto("Watching", "series");
   const row = libraryPage.watchingRow("Chernobyl");
   await expect(row.link).toContainText("Next: S1 · E1");
@@ -194,7 +194,7 @@ test("the check works on the Watching tab and on the series' page, without openi
   await expect(page).toHaveURL(libraryPage.path("Watching", "series"));
 
   await row.link.click();
-  const { watchingCard } = filmPage;
+  const { watchingCard } = mediaItemPage;
   await expect(watchingCard.root).toContainText("NextS1 · E2Season 1, episode 2 of 5");
   await expect(watchingCard.checkButton).toHaveAccessibleName("Mark S1 · E2 watched");
 
@@ -215,9 +215,9 @@ test("the picker sets the season and episode in one save, and the row follows", 
   const series = await breakingBad(api);
   await watch(api, series.id);
   const saves = progressSaves(page);
-  const { filmPage, savedPage } = ui;
-  const { watchingCard } = filmPage;
-  await filmPage.goto(series.id);
+  const { mediaItemPage, savedPage } = ui;
+  const { watchingCard } = mediaItemPage;
+  await mediaItemPage.goto(series.id);
   // Not started: season 1 with none of it watched, and nothing before either.
   await expect(watchingCard.season).toHaveText("1");
   await expect(watchingCard.episode).toHaveText("0");
@@ -257,14 +257,14 @@ test("leaving the page before the picker's pause is over saves the episode, and 
     await new Promise((resolve) => setTimeout(resolve, 500));
     await route.continue();
   });
-  const { filmPage, savedPage } = ui;
-  const { watchingCard } = filmPage;
-  await filmPage.goto(series.id);
+  const { mediaItemPage, savedPage } = ui;
+  const { watchingCard } = mediaItemPage;
+  await mediaItemPage.goto(series.id);
   await expect(watchingCard.episode).toHaveText("1");
 
   await watchingCard.nextEpisodeButton.click();
   await expect(watchingCard.episode).toHaveText("2");
-  await filmPage.mainNav.link("Saved").click();
+  await mediaItemPage.mainNav.link("Saved").click();
 
   const row = savedPage.watchingNowRow("Chernobyl");
   await expect(row.link).toContainText("Next: S1 · E3");
@@ -280,9 +280,9 @@ test("the picker sets an episode the series doesn't list yet, and the day the ne
   // The second season's first 2 episodes have aired, and its third airs in 2099.
   const { mediaItem, title } = await newSeries(api);
   await watch(api, mediaItem.id, [2, 2]);
-  const { filmPage, savedPage } = ui;
-  const { watchingCard } = filmPage;
-  await filmPage.goto(mediaItem.id);
+  const { mediaItemPage, savedPage } = ui;
+  const { watchingCard } = mediaItemPage;
+  await mediaItemPage.goto(mediaItem.id);
   await expect(watchingCard.root).toContainText("Caught upS2 · E3 airs Jul 8, 2099");
 
   // Ahead of what has aired, as when TMDB lags, and then past all the series lists.
@@ -294,7 +294,7 @@ test("the picker sets an episode the series doesn't list yet, and the day the ne
   await watchingCard.nextEpisodeButton.click();
   await expect(watchingCard.episode).toHaveText("6");
   await expect(watchingCard.root).toContainText("Caught up");
-  await filmPage.mainNav.link("Saved").click();
+  await mediaItemPage.mainNav.link("Saved").click();
 
   const row = savedPage.watchingNowRow(title);
   await expect(row.link).toContainText("Caught up");
@@ -308,19 +308,19 @@ test("stopping a series right after a step of the picker shows no error", async 
 }) => {
   const series = await chernobyl(api);
   await watch(api, series.id, [1, 1]);
-  const { filmPage } = ui;
-  await filmPage.goto(series.id);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(series.id);
 
-  await filmPage.watchingCard.nextEpisodeButton.click();
-  await filmPage.watchingCard.stopWatchingButton.click();
+  await mediaItemPage.watchingCard.nextEpisodeButton.click();
+  await mediaItemPage.watchingCard.stopWatchingButton.click();
 
-  await expect(filmPage.toast.message("Stopped watching Chernobyl (2019).")).toBeVisible();
-  await expect(filmPage.startWatchingButton).toBeVisible();
-  await expect(filmPage.errorMessage).toHaveCount(0);
+  await expect(mediaItemPage.toast.message("Stopped watching Chernobyl (2019).")).toBeVisible();
+  await expect(mediaItemPage.startWatchingButton).toBeVisible();
+  await expect(mediaItemPage.errorMessage).toHaveCount(0);
 });
 
 // The choices Watch more offers, in order.
-async function expectChoices(dialog: FilmPage["watchMoreDialog"], names: string[]) {
+async function expectChoices(dialog: MediaItemPage["watchMoreDialog"], names: string[]) {
   await expect(dialog.choices).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {
     await expect(dialog.choices.nth(index)).toHaveAccessibleName(name);
@@ -347,13 +347,13 @@ for (const [device, viewport] of [
     const series = await breakingBad(api);
     await rate(api, series.id);
     await expectBody(api.backlog.addBacklogItem({ mediaItemId: series.id }), 201);
-    const { filmPage, savedPage } = ui;
-    const { watchMoreDialog: dialog, watchingCard, toast } = filmPage;
-    await filmPage.goto(series.id);
-    await expect(filmPage.watchedAgainButton).toBeVisible();
-    await expect(filmPage.startWatchingButton).toBeHidden();
+    const { mediaItemPage, savedPage } = ui;
+    const { watchMoreDialog: dialog, watchingCard, toast } = mediaItemPage;
+    await mediaItemPage.goto(series.id);
+    await expect(mediaItemPage.watchedAgainButton).toBeVisible();
+    await expect(mediaItemPage.startWatchingButton).toBeHidden();
 
-    await filmPage.watchMoreButton.click();
+    await mediaItemPage.watchMoreButton.click();
 
     await expectChoices(dialog, ["From season 5", "From the start", "Choose where you are"]);
     await expect(dialog.choice("From season 5")).toBeChecked();
@@ -371,8 +371,8 @@ for (const [device, viewport] of [
     await expect(watchingCard.bar).toHaveAccessibleName("46 of 62 episodes watched");
     await expect(watchingCard.season).toHaveText("5");
     await expect(watchingCard.episode).toHaveText("0");
-    await expect(filmPage.onWatchlistButton).toBeHidden();
-    await expect(filmPage.historyRows).toHaveCount(1);
+    await expect(mediaItemPage.onWatchlistButton).toBeHidden();
+    await expect(mediaItemPage.historyRows).toHaveCount(1);
     await expect(toast.message("Started watching Breaking Bad (2008).")).toBeVisible();
     await expect(toast.undoButton).toBeVisible();
 
@@ -391,10 +391,10 @@ test("Watch more from the start starts a series already rated at its first episo
   const series = await breakingBad(api);
   await rate(api, series.id);
   await expectBody(api.backlog.addBacklogItem({ mediaItemId: series.id }), 201);
-  const { filmPage } = ui;
-  const { watchMoreDialog: dialog, watchingCard, toast } = filmPage;
-  await filmPage.goto(series.id);
-  await filmPage.watchMoreButton.click();
+  const { mediaItemPage } = ui;
+  const { watchMoreDialog: dialog, watchingCard, toast } = mediaItemPage;
+  await mediaItemPage.goto(series.id);
+  await mediaItemPage.watchMoreButton.click();
 
   await dialog.choice("From the start").click();
   await dialog.startWatchingButton.click();
@@ -405,8 +405,8 @@ test("Watch more from the start starts a series already rated at its first episo
   await toast.undo();
 
   await expect(watchingCard.root).toBeHidden();
-  await expect(filmPage.onWatchlistButton).toBeVisible();
-  await expect(filmPage.watchMoreButton).toBeVisible();
+  await expect(mediaItemPage.onWatchlistButton).toBeVisible();
+  await expect(mediaItemPage.watchMoreButton).toBeVisible();
   await expect(toast.message("Put Breaking Bad (2008) back on your Watchlist.")).toBeVisible();
 });
 
@@ -416,10 +416,10 @@ test("Watch more from where the User is follows their own season and episode", a
 }) => {
   const series = await breakingBad(api);
   await rate(api, series.id);
-  const { filmPage, savedPage } = ui;
-  const { watchMoreDialog: dialog } = filmPage;
-  await filmPage.goto(series.id);
-  await filmPage.watchMoreButton.click();
+  const { mediaItemPage, savedPage } = ui;
+  const { watchMoreDialog: dialog } = mediaItemPage;
+  await mediaItemPage.goto(series.id);
+  await mediaItemPage.watchMoreButton.click();
 
   await dialog.choice("Choose where you are").click();
 
@@ -439,9 +439,11 @@ test("Watch more from where the User is follows their own season and episode", a
   await dialog.startWatchingButton.click();
 
   await expect(dialog.root).toBeHidden();
-  await expect(filmPage.watchingCard.root).toContainText("NextS3 · E5Season 3, episode 5 of 13");
+  await expect(mediaItemPage.watchingCard.root).toContainText(
+    "NextS3 · E5Season 3, episode 5 of 13",
+  );
   // 7 and 13 episodes of the first two seasons, and 4 of the third.
-  await expect(filmPage.watchingCard.bar).toHaveAccessibleName("24 of 62 episodes watched");
+  await expect(mediaItemPage.watchingCard.bar).toHaveAccessibleName("24 of 62 episodes watched");
   await savedPage.goto();
   await expect(savedPage.watchingNowRow("Breaking Bad").link).toContainText("Next: S3 · E5");
 });
@@ -452,11 +454,11 @@ test("a series added by hand and already rated offers Watch more from the start 
 }) => {
   const series = await manualSeries(api, { title: "Леся + Рома", year: 2005 });
   await rate(api, series.id);
-  const { filmPage } = ui;
-  const { watchMoreDialog: dialog } = filmPage;
-  await filmPage.goto(series.id);
+  const { mediaItemPage } = ui;
+  const { watchMoreDialog: dialog } = mediaItemPage;
+  await mediaItemPage.goto(series.id);
 
-  await filmPage.watchMoreButton.click();
+  await mediaItemPage.watchMoreButton.click();
 
   await expectChoices(dialog, ["From the start", "Choose where you are"]);
   await expect(dialog.choice("From the start")).toBeChecked();
@@ -465,16 +467,16 @@ test("a series added by hand and already rated offers Watch more from the start 
   // Closing it starts nothing.
   await dialog.closeButton.click();
   await expect(dialog.root).toBeHidden();
-  await expect(filmPage.watchingCard.root).toBeHidden();
+  await expect(mediaItemPage.watchingCard.root).toBeHidden();
 
-  await filmPage.watchMoreButton.click();
+  await mediaItemPage.watchMoreButton.click();
   await dialog.choice("Choose where you are").click();
   await dialog.nextSeasonButton.click();
   await expect(dialog.choice("Choose where you are")).toHaveAccessibleDescription("Next: S2 · E1");
   await dialog.startWatchingButton.click();
 
-  await expect(filmPage.watchingCard.root).toContainText("NextS2 · E1Season 2, episode 1");
-  await expect(filmPage.watchingCard.bar).toHaveCount(0);
+  await expect(mediaItemPage.watchingCard.root).toContainText("NextS2 · E1Season 2, episode 1");
+  await expect(mediaItemPage.watchingCard.bar).toHaveCount(0);
 });
 
 test("a series with one season offers Watch more from the start or from where the User is", async ({
@@ -483,14 +485,14 @@ test("a series with one season offers Watch more from the start or from where th
 }) => {
   const series = await chernobyl(api);
   await rate(api, series.id);
-  const { filmPage } = ui;
-  await filmPage.goto(series.id);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(series.id);
 
-  await filmPage.watchMoreButton.click();
+  await mediaItemPage.watchMoreButton.click();
 
   // "From season 1" would be the start again.
-  await expectChoices(filmPage.watchMoreDialog, ["From the start", "Choose where you are"]);
-  await expect(filmPage.watchMoreDialog.choice("From the start")).toBeChecked();
+  await expectChoices(mediaItemPage.watchMoreDialog, ["From the start", "Choose where you are"]);
+  await expect(mediaItemPage.watchMoreDialog.choice("From the start")).toBeChecked();
 });
 
 test("Finished after Watch more adds a second Viewing, not a Rewatch unless the User says so", async ({
@@ -499,27 +501,27 @@ test("Finished after Watch more adds a second Viewing, not a Rewatch unless the 
 }) => {
   const series = await breakingBad(api);
   await rate(api, series.id);
-  const { filmPage } = ui;
-  await filmPage.goto(series.id);
-  await filmPage.watchMoreButton.click();
-  await filmPage.watchMoreDialog.startWatchingButton.click();
-  await expect(filmPage.watchingCard.root).toContainText("NextS5 · E1");
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(series.id);
+  await mediaItemPage.watchMoreButton.click();
+  await mediaItemPage.watchMoreDialog.startWatchingButton.click();
+  await expect(mediaItemPage.watchingCard.root).toContainText("NextS5 · E1");
 
-  await filmPage.watchingCard.finishedButton.click();
-  const dialog = filmPage.logEntryDialog("Breaking Bad");
+  await mediaItemPage.watchingCard.finishedButton.click();
+  const dialog = mediaItemPage.logEntryDialog("Breaking Bad");
   await expect(dialog.revisitSwitch).not.toBeChecked();
   await dialog.dateChip("No date").click();
   await dialog.rate("5 stars");
   await dialog.save();
 
   await expect(dialog.root).toBeHidden();
-  await expect(filmPage.watchingCard.root).toBeHidden();
-  await expect(filmPage.historyRows).toHaveCount(2);
-  await expect(filmPage.historyRow(0).revisitBadge).toBeHidden();
-  await expect(filmPage.historyRow(1).revisitBadge).toBeHidden();
-  await expect(filmPage.ratingStars("5 stars")).toBeVisible();
+  await expect(mediaItemPage.watchingCard.root).toBeHidden();
+  await expect(mediaItemPage.historyRows).toHaveCount(2);
+  await expect(mediaItemPage.historyRow(0).revisitBadge).toBeHidden();
+  await expect(mediaItemPage.historyRow(1).revisitBadge).toBeHidden();
+  await expect(mediaItemPage.ratingStars("5 stars")).toBeVisible();
   // Another season later, it offers Watch more again.
-  await expect(filmPage.watchMoreButton).toBeVisible();
+  await expect(mediaItemPage.watchMoreButton).toBeVisible();
 });
 
 test("a series whose aired episodes are all watched says Caught up and offers Finished, and shows Next again once a newer episode has aired", async ({
@@ -529,7 +531,7 @@ test("a series whose aired episodes are all watched says Caught up and offers Fi
   // Two seasons of 3 and 4 episodes; the second's first 2 have aired, and its third airs in 2099.
   const { mediaItem, reference, title } = await newSeries(api);
   await watch(api, mediaItem.id, [2, 1]);
-  const { filmPage, savedPage } = ui;
+  const { mediaItemPage, savedPage } = ui;
   await savedPage.goto();
   const row = savedPage.watchingNowRow(title);
   await expect(row.link).toContainText("Next: S2 · E2");
@@ -545,7 +547,7 @@ test("a series whose aired episodes are all watched says Caught up and offers Fi
   await expect(row.finishedButton).toBeVisible();
 
   await row.link.click();
-  const { watchingCard } = filmPage;
+  const { watchingCard } = mediaItemPage;
   await expect(watchingCard.root).toContainText("Caught upS2 · E3 airs Jul 8, 2099");
   await expect(watchingCard.bar).toHaveAccessibleName("5 of 7 episodes watched");
   await expect(watchingCard.checkButton).toBeHidden();
@@ -572,7 +574,7 @@ test("Finished on a caught-up series records a Viewing with its Rating and moves
 }) => {
   const series = await chernobyl(api);
   await watch(api, series.id, [1, 5]);
-  const { filmPage, libraryPage } = ui;
+  const { mediaItemPage, libraryPage } = ui;
   await libraryPage.goto("Watching", "series");
   const row = libraryPage.watchingRow("Chernobyl");
   // An ended series has no next episode to wait for.
@@ -594,10 +596,10 @@ test("Finished on a caught-up series records a Viewing with its Rating and moves
 
   await libraryPage.toast.goToWatchedLink.click();
   await expect(libraryPage.poster("Watched", "Chernobyl").rating("4 stars")).toBeVisible();
-  await filmPage.goto(series.id);
-  await expect(filmPage.historyRows).toHaveCount(1);
-  await expect(filmPage.watchingCard.root).toBeHidden();
-  await expect(filmPage.watchMoreButton).toBeVisible();
+  await mediaItemPage.goto(series.id);
+  await expect(mediaItemPage.historyRows).toHaveCount(1);
+  await expect(mediaItemPage.watchingCard.root).toBeHidden();
+  await expect(mediaItemPage.watchMoreButton).toBeVisible();
 });
 
 test("Finished on Saved takes the series out of Watching now and counts it as watched", async ({
@@ -626,17 +628,17 @@ test("Stop watching removes the series from Watching and leaves no Viewing", asy
 }) => {
   const series = await chernobyl(api);
   await watch(api, series.id, [1, 2]);
-  const { filmPage, libraryPage, savedPage } = ui;
+  const { mediaItemPage, libraryPage, savedPage } = ui;
   await savedPage.goto();
   await savedPage.watchingNowRow("Chernobyl").link.click();
 
-  await filmPage.watchingCard.stopWatchingButton.click();
+  await mediaItemPage.watchingCard.stopWatchingButton.click();
 
-  await expect(filmPage.watchingCard.root).toBeHidden();
-  await expect(filmPage.startWatchingButton).toBeVisible();
-  await expect(filmPage.wantToWatchButton).toBeVisible();
-  await expect(filmPage.emptyHistoryMessage).toBeVisible();
-  await expect(filmPage.toast.message("Stopped watching Chernobyl (2019).")).toBeVisible();
+  await expect(mediaItemPage.watchingCard.root).toBeHidden();
+  await expect(mediaItemPage.startWatchingButton).toBeVisible();
+  await expect(mediaItemPage.wantToWatchButton).toBeVisible();
+  await expect(mediaItemPage.emptyHistoryMessage).toBeVisible();
+  await expect(mediaItemPage.toast.message("Stopped watching Chernobyl (2019).")).toBeVisible();
   await libraryPage.goto("Watching", "series");
   await expect(libraryPage.tab("Watching")).toHaveAccessibleName("Watching 0");
   await expect(libraryPage.tab("Watched")).toHaveAccessibleName("Watched 0");
@@ -645,9 +647,9 @@ test("Stop watching removes the series from Watching and leaves no Viewing", asy
   await expect(savedPage.watchingNow).toHaveCount(0);
 
   // Watching it again starts from its first episode: the Progress went with the stop.
-  await filmPage.goto(series.id);
-  await filmPage.startWatchingButton.click();
-  await expect(filmPage.watchingCard.root).toContainText("NextS1 · E1");
+  await mediaItemPage.goto(series.id);
+  await mediaItemPage.startWatchingButton.click();
+  await expect(mediaItemPage.watchingCard.root).toContainText("NextS1 · E1");
 });
 
 test("a series added by hand counts episodes within its season, with no bar and no Caught up", async ({
@@ -656,7 +658,7 @@ test("a series added by hand counts episodes within its season, with no bar and 
 }) => {
   const series = await manualSeries(api, { title: "Леся + Рома", year: 2005 });
   await watch(api, series.id, [1, 3]);
-  const { filmPage, savedPage } = ui;
+  const { mediaItemPage, savedPage } = ui;
   await savedPage.goto();
   const row = savedPage.watchingNowRow("Леся + Рома");
   await expect(row.link).toContainText("Next: S1 · E4");
@@ -670,7 +672,7 @@ test("a series added by hand counts episodes within its season, with no bar and 
   await expect(row.finishedButton).toBeHidden();
 
   await row.link.click();
-  const { watchingCard } = filmPage;
+  const { watchingCard } = mediaItemPage;
   await expect(watchingCard.root).toContainText("NextS1 · E5Season 1, episode 5");
   await expect(watchingCard.root).not.toContainText("episode 5 of");
   await expect(watchingCard.bar).toHaveCount(0);
@@ -688,7 +690,7 @@ test("a save that fails puts the row back and says so", async ({ page, api, logg
   await page.route("**/api/in-progress/*", (route) => {
     return route.request().method() === "PATCH" ? route.abort() : route.continue();
   });
-  const { filmPage, savedPage } = ui;
+  const { mediaItemPage, savedPage } = ui;
   await savedPage.goto();
   const row = savedPage.watchingNowRow("Chernobyl");
 
@@ -701,19 +703,19 @@ test("a save that fails puts the row back and says so", async ({ page, api, logg
   await expect(row.bar).toHaveAccessibleName("2 of 5 episodes watched");
 
   await row.link.click();
-  const { watchingCard } = filmPage;
+  const { watchingCard } = mediaItemPage;
   await watchingCard.nextEpisodeButton.click();
   await expect(watchingCard.episode).toHaveText("3");
 
-  await expect(filmPage.errorMessage).toHaveText(
+  await expect(mediaItemPage.errorMessage).toHaveText(
     "Couldn't save your episode of Chernobyl (2019). Please try again.",
   );
   await expect(watchingCard.episode).toHaveText("2");
   await expect(watchingCard.root).toContainText("NextS1 · E3");
   // The next change takes the message away.
   await watchingCard.previousEpisodeButton.click();
-  await expect(filmPage.errorMessage).toHaveCount(0);
-  await expect(filmPage.errorMessage).toHaveCount(1);
+  await expect(mediaItemPage.errorMessage).toHaveCount(0);
+  await expect(mediaItemPage.errorMessage).toHaveCount(1);
   await expect(watchingCard.episode).toHaveText("2");
   const history = await expectBody(api.catalog.getMediaItemHistory(series.id));
   expect(history.inProgress.progress).toEqual({ mediaType: "series", season: 1, episode: 2 });

@@ -1,7 +1,7 @@
 import { step } from "../../step";
-import { FilmListsDialog } from "../components/FilmListsDialog";
 import { LogEntryDialog } from "../components/LogEntryDialog";
 import { ManualMediaItemDialog } from "../components/ManualMediaItemDialog";
+import { MediaItemListsDialog } from "../components/MediaItemListsDialog";
 import { PosterGridItem } from "../components/PosterGridItem";
 import { ScopedComponent } from "../components/ScopedComponent";
 import { SearchResults } from "../components/SearchResults";
@@ -150,13 +150,13 @@ export class SearchPage extends BasePage<[query?: string, mediaType?: SearchMedi
     await this.searchBox.fill(query);
   }
 
-  logEntryDialog(filmTitle: string) {
-    return new LogEntryDialog(this.page.getByRole("dialog", { name: filmTitle, exact: true }));
+  logEntryDialog(title: string) {
+    return new LogEntryDialog(this.page.getByRole("dialog", { name: title, exact: true }));
   }
 
-  // Named after the film's label: "Collections for Alien (1979)", or "New collection" while a
+  // Named after the Media Item's label: "Collections for Alien (1979)", or "New collection" while a
   // song's picker makes one.
-  filmListsDialog(filmLabel: string) {
-    return new FilmListsDialog(FilmListsDialog.named(this.page, filmLabel));
+  mediaItemListsDialog(mediaItemLabel: string) {
+    return new MediaItemListsDialog(MediaItemListsDialog.named(this.page, mediaItemLabel));
   }
 }

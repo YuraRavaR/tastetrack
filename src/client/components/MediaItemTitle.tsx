@@ -15,7 +15,7 @@ import { ArtistCredit } from "./ArtistCredit";
 // title as a secondary line when it has a different one. A game's, an album's or a song's has no
 // year, which leads its facts line, and an artist's is their name alone. Without metadata it is a
 // placeholder while the page is `loading` it, and says the details are unavailable after.
-export function FilmTitle({
+export function MediaItemTitle({
   mediaItem,
   loading = false,
 }: {
@@ -60,7 +60,7 @@ export function FilmTitle({
 // Земля", and an artist's type, country and years, "Group · Ukraine · 1994–", with a song's or an
 // artist's disambiguation in italics under them. Nothing while its metadata is missing or
 // holds none of it.
-export function FilmFacts({ mediaItem }: { mediaItem: MediaItem }) {
+export function MediaItemFacts({ mediaItem }: { mediaItem: MediaItem }) {
   const facts = factsOf(mediaItem);
   const disambiguation = disambiguationOf(mediaItem);
   return (

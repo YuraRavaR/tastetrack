@@ -40,7 +40,7 @@ export function ArtistAlbums({
       </h2>
       {failed && (
         <p role="alert" className="text-destructive text-sm">
-          {t("search.openFailed", { film: failed })}
+          {t("search.openFailed", { title: failed })}
         </p>
       )}
       {albums.length > 0 ? (

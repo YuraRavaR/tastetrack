@@ -32,14 +32,14 @@ test("a User reads a book from the Reading list, finds it Read, and rereads it",
 }, async ({ page, api, loggedInUi: ui }) => {
   const book = await tyhrolovy(api);
   await expectBody(api.backlog.addBacklogItem({ mediaItemId: book.id }), 201);
-  const { filmPage, libraryPage } = ui;
-  const { historyRows: readings, stats, toast } = filmPage;
-  await filmPage.goto(book.id);
-  await expect(filmPage.emptyHistoryMessage).toBeVisible();
+  const { mediaItemPage, libraryPage } = ui;
+  const { historyRows: readings, stats, toast } = mediaItemPage;
+  await mediaItemPage.goto(book.id);
+  await expect(mediaItemPage.emptyHistoryMessage).toBeVisible();
 
   // Read takes it off the Reading list, and the toast offers to put it back.
-  await filmPage.readButton.click();
-  const first = filmPage.logEntryDialog("Тигролови");
+  await mediaItemPage.readButton.click();
+  const first = mediaItemPage.logEntryDialog("Тигролови");
   await expect(first.kindLabel("Read")).toBeVisible();
   await expect(first.readingListNote).toBeVisible();
   await expect(first.bookRevisitSwitch).not.toBeChecked();
@@ -48,14 +48,14 @@ test("a User reads a book from the Reading list, finds it Read, and rereads it",
   await first.save();
 
   await expect(first.root).toBeHidden();
-  await expect(filmPage.readAgainButton).toBeVisible();
-  await expect(filmPage.wantToReadButton).toBeVisible();
+  await expect(mediaItemPage.readAgainButton).toBeVisible();
+  await expect(mediaItemPage.wantToReadButton).toBeVisible();
   await expect(stats).toHaveText(["Once", "4", "–"]);
   await expect(readings).toHaveCount(1);
   await expect(toast.message("Added Тигролови (1946) to your Log.")).toBeVisible();
   await expect(toast.message("Took Тигролови (1946) off your Reading list.")).toBeVisible();
   await expect(toast.undoButton).toBeVisible();
-  await expect(filmPage.main).not.toContainText(filmWording);
+  await expect(mediaItemPage.main).not.toContainText(filmWording);
 
   await toast.goToReadLink.click();
   await expect(page).toHaveURL(libraryPage.path("Read"));
@@ -65,8 +65,8 @@ test("a User reads a book from the Reading list, finds it Read, and rereads it",
 
   // A Reread is a second Reading, which sets the Current Rating.
   await libraryPage.poster("Read", "Тигролови").link.click();
-  await filmPage.readAgainButton.click();
-  const revisit = filmPage.logEntryDialog("Тигролови");
+  await mediaItemPage.readAgainButton.click();
+  const revisit = mediaItemPage.logEntryDialog("Тигролови");
   await expect(revisit.kindLabel("Read again")).toBeVisible();
   await expect(revisit.bookRevisitSwitch).toBeChecked();
   await revisit.dateChip("No date").click();
@@ -75,10 +75,10 @@ test("a User reads a book from the Reading list, finds it Read, and rereads it",
 
   await expect(revisit.root).toBeHidden();
   await expect(readings).toHaveCount(2);
-  await expect(filmPage.historyRow(0).bookRevisitBadge).toBeVisible();
-  await expect(filmPage.historyRow(1).bookRevisitBadge).toHaveCount(0);
+  await expect(mediaItemPage.historyRow(0).bookRevisitBadge).toBeVisible();
+  await expect(mediaItemPage.historyRow(1).bookRevisitBadge).toHaveCount(0);
   await expect(stats).toHaveText(["Twice", "5", "–"]);
-  await expect(filmPage.main).not.toContainText(filmWording);
+  await expect(mediaItemPage.main).not.toContainText(filmWording);
   await libraryPage.goto("Read");
   await expect(libraryPage.poster("Read", "Тигролови").rating("5 stars")).toBeVisible();
 });
@@ -90,14 +90,14 @@ test("editing and deleting a book's Readings updates its page and the Read tab",
   const book = await tyhrolovy(api);
   await logBook(api, book.id, { rating: 4, date: "2026-03-14" }, minutesAgo(20));
   await logBook(api, book.id, { rating: 5, date: "2026-03-15", revisit: true }, minutesAgo(10));
-  const { filmPage, libraryPage } = ui;
-  const { historyRows: readings, stats, deleteEntryDialog: confirm } = filmPage;
-  await filmPage.goto(book.id);
+  const { mediaItemPage, libraryPage } = ui;
+  const { historyRows: readings, stats, deleteEntryDialog: confirm } = mediaItemPage;
+  await mediaItemPage.goto(book.id);
   await expect(stats).toHaveText(["Twice", "5", "Mar 14, 2026"]);
 
   // Editing the Reread changes the Current Rating, on the page and on the Read tab.
-  await filmPage.chooseEntryAction("Mar 15, 2026", "Edit");
-  const editing = filmPage.logEntryDialog("Edit your entry for Тигролови");
+  await mediaItemPage.chooseEntryAction("Mar 15, 2026", "Edit");
+  const editing = mediaItemPage.logEntryDialog("Edit your entry for Тигролови");
   await expect(editing.bookRevisitSwitch).toBeChecked();
   await editing.rate("2.5 stars");
   await editing.save();
@@ -108,15 +108,15 @@ test("editing and deleting a book's Readings updates its page and the Read tab",
 
   // Deleting the Reread leaves the first Reading's Rating current; deleting that one, nothing read.
   await libraryPage.poster("Read", "Тигролови").link.click();
-  await filmPage.chooseEntryAction("Mar 15, 2026", "Delete");
+  await mediaItemPage.chooseEntryAction("Mar 15, 2026", "Delete");
   await confirm.confirm("Delete");
   await expect(readings).toHaveCount(1);
   await expect(stats).toHaveText(["Once", "4", "Mar 14, 2026"]);
-  await filmPage.chooseEntryAction("Mar 14, 2026", "Delete");
+  await mediaItemPage.chooseEntryAction("Mar 14, 2026", "Delete");
   await confirm.confirm("Delete");
-  await expect(filmPage.emptyHistoryMessage).toBeVisible();
+  await expect(mediaItemPage.emptyHistoryMessage).toBeVisible();
   await expect(stats).toHaveCount(0);
-  await expect(filmPage.readButton).toBeVisible();
+  await expect(mediaItemPage.readButton).toBeVisible();
 
   await libraryPage.goto("Read");
   await expect(libraryPage.text("Books you mark Read show up here.")).toBeVisible();
@@ -134,18 +134,18 @@ test("undoing a Reading's toast puts the book back on the Reading list, marked R
   ] as const) {
     await expectBody(api.backlog.addBacklogItem({ mediaItemId: item.id }, at(time)), 201);
   }
-  const { filmPage, libraryPage } = ui;
-  await filmPage.goto(tyhrolovyItem.id);
+  const { mediaItemPage, libraryPage } = ui;
+  await mediaItemPage.goto(tyhrolovyItem.id);
 
-  await filmPage.readButton.click();
-  const dialog = filmPage.logEntryDialog("Тигролови");
+  await mediaItemPage.readButton.click();
+  const dialog = mediaItemPage.logEntryDialog("Тигролови");
   await dialog.rate("3 stars");
   await dialog.save();
-  await expect(filmPage.wantToReadButton).toBeVisible();
-  await filmPage.toast.undo();
+  await expect(mediaItemPage.wantToReadButton).toBeVisible();
+  await mediaItemPage.toast.undo();
 
-  await expect(filmPage.onReadingListButton).toBeVisible();
-  await expect(filmPage.toast.root).toHaveText(
+  await expect(mediaItemPage.onReadingListButton).toBeVisible();
+  await expect(mediaItemPage.toast.root).toHaveText(
     /Put Тигролови \(1946\) back on your Reading list\./,
   );
   await libraryPage.goto("Reading list");
@@ -158,7 +158,7 @@ test("Mark read in Search logs a book, which then shows its Current Rating in Se
   page,
   loggedInUi: ui,
 }) => {
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("Himn demokratychnoï molodi", "book");
   const result = searchPage.openLibraryResults.result("Himn demokratychnoï molodi");
 
@@ -172,10 +172,10 @@ test("Mark read in Search logs a book, which then shows its Current Rating in Se
   await expect(dialog.root).toBeHidden();
   await expect(result.readAgainButton).toBeVisible();
   await result.itemHistoryLink("4.5 · 1 reading").click();
-  await expect(filmPage.heading).toContainText("Himn demokratychnoï molodi");
-  await expect(filmPage.historyRows).toHaveCount(1);
-  await expect(filmPage.historyRow(0).ratingStars("4.5 stars")).toBeVisible();
-  await expect(filmPage.historyRow(0).text("Loud and young.")).toBeVisible();
+  await expect(mediaItemPage.heading).toContainText("Himn demokratychnoï molodi");
+  await expect(mediaItemPage.historyRows).toHaveCount(1);
+  await expect(mediaItemPage.historyRow(0).ratingStars("4.5 stars")).toBeVisible();
+  await expect(mediaItemPage.historyRow(0).text("Loud and young.")).toBeVisible();
 
   // The next search finds it In your Saved, with its Current Rating, and leaves it out of Open
   // Library's results.
@@ -239,18 +239,18 @@ test("on a phone a book's page has Read and Want to read side by side, and Readi
 }) => {
   const book = await tyhrolovy(api);
   await logBook(api, book.id, { rating: 4, date: "2025-01-10" }, minutesAgo(10));
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
   await page.setViewportSize({ width: 390, height: 844 });
 
-  await filmPage.goto(book.id);
+  await mediaItemPage.goto(book.id);
 
-  const read = await filmPage.readAgainButton.boundingBox();
-  const plan = await filmPage.wantToReadButton.boundingBox();
+  const read = await mediaItemPage.readAgainButton.boundingBox();
+  const plan = await mediaItemPage.wantToReadButton.boundingBox();
   expect([read?.x, read?.height, plan?.height]).toEqual([16, 48, 48]);
   expect(plan?.y).toBe(read?.y);
-  await expect(filmPage.statNames).toHaveText(["Read", "Your rating", "First read"]);
-  await expect(filmPage.historyHeading).toBeVisible();
-  await expect(filmPage.historyRows).toHaveCount(1);
+  await expect(mediaItemPage.statNames).toHaveText(["Read", "Your rating", "First read"]);
+  await expect(mediaItemPage.historyHeading).toBeVisible();
+  await expect(mediaItemPage.historyRows).toHaveCount(1);
   const sideways = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

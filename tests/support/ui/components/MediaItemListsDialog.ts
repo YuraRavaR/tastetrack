@@ -2,13 +2,14 @@ import type { Page } from "@playwright/test";
 import { step } from "../../step";
 import { ScopedComponent } from "./ScopedComponent";
 
-// Which of the User's Lists a film is on, one checkbox each, named "Collections for Alien (1979)".
+// Which of the User's Lists a Media Item is on, one checkbox each, named "Collections for Alien
+// (1979)".
 // A song's makes a List in place: New collection turns it into a form named "New collection", with
 // a Name and Create and add, and with none yet the form shows at once.
-export class FilmListsDialog extends ScopedComponent {
-  // The dialog, by the film's label, in either of its views.
-  static named(page: Page, filmLabel: string) {
-    const label = filmLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export class MediaItemListsDialog extends ScopedComponent {
+  // The dialog, by the Media Item's label, in either of its views.
+  static named(page: Page, mediaItemLabel: string) {
+    const label = mediaItemLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return page.getByRole("dialog", {
       name: new RegExp(`^(Collections for ${label}|New collection)$`),
     });
@@ -35,8 +36,8 @@ export class FilmListsDialog extends ScopedComponent {
     return this.root.getByText(content);
   }
 
-  // Names a new List and makes it with the film in it, from the form New collection opens or the
-  // one shown at once.
+  // Names a new List and makes it with the Media Item in it, from the form New collection opens
+  // or the one shown at once.
   @step
   async createAndAdd(name: string): Promise<void> {
     await this.nameInput.fill(name);

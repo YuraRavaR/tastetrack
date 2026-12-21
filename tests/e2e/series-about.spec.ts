@@ -27,10 +27,10 @@ for (const [device, viewport] of [
       ui,
     }) => {
       const { id } = await breakingBad(api);
-      const { filmPage } = ui;
-      const { about } = filmPage;
+      const { mediaItemPage } = ui;
+      const { about } = mediaItemPage;
 
-      await filmPage.goto(id);
+      await mediaItemPage.goto(id);
 
       await expect(about.text("Change the equation.")).toBeVisible();
       await expect(about.text(breakingBadOverview)).toBeVisible();
@@ -47,9 +47,9 @@ for (const [device, viewport] of [
       ui,
     }) => {
       const { id } = await breakingBad(api);
-      const { filmPage } = ui;
-      const { about } = filmPage;
-      await filmPage.goto(id);
+      const { mediaItemPage } = ui;
+      const { about } = mediaItemPage;
+      await mediaItemPage.goto(id);
       const overview = about.text(breakingBadOverview);
 
       await expect(about.moreButton).toBeVisible();
@@ -66,13 +66,13 @@ for (const [device, viewport] of [
     test("a short overview shows whole, with no More", async ({ loggedInApi: api, ui }) => {
       test.skip(callsRealTmdb(), "Only the TMDB fake has a series with an overview this short");
       const { id } = await noPosterSeries(api);
-      const { filmPage } = ui;
+      const { mediaItemPage } = ui;
 
-      await filmPage.goto(id);
+      await mediaItemPage.goto(id);
 
-      await expect(filmPage.about.text("A series with no poster.")).toBeVisible();
-      await expect(filmPage.about.moreButton).toHaveCount(0);
-      await expect(filmPage.about.lessButton).toHaveCount(0);
+      await expect(mediaItemPage.about.text("A series with no poster.")).toBeVisible();
+      await expect(mediaItemPage.about.moreButton).toHaveCount(0);
+      await expect(mediaItemPage.about.lessButton).toHaveCount(0);
     });
   });
 }
@@ -82,9 +82,9 @@ test("Українською swaps the tagline and the overview, and In English 
   ui,
 }) => {
   const { id } = await breakingBad(api);
-  const { filmPage } = ui;
-  const { about } = filmPage;
-  await filmPage.goto(id);
+  const { mediaItemPage } = ui;
+  const { about } = mediaItemPage;
+  await mediaItemPage.goto(id);
 
   await about.ukrainianButton.click();
 
@@ -106,32 +106,32 @@ test("a series with no Ukrainian overview has no Українською, and no 
 }) => {
   test.skip(callsRealTmdb(), "Only the TMDB fake has a series with only an English overview");
   const { id } = await noPosterSeries(api);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(id);
+  await mediaItemPage.goto(id);
 
-  await expect(filmPage.about.text("A series with no poster.")).toBeVisible();
-  await expect(filmPage.about.ukrainianButton).toHaveCount(0);
-  await expect(filmPage.about.creditLabels).toHaveCount(0);
+  await expect(mediaItemPage.about.text("A series with no poster.")).toBeVisible();
+  await expect(mediaItemPage.about.ukrainianButton).toHaveCount(0);
+  await expect(mediaItemPage.about.creditLabels).toHaveCount(0);
 });
 
 test("a manual series shows no About block", async ({ loggedInApi: api, ui }) => {
   const { id } = await manualSeries(api, { title: "Спіймати Кайдаша", year: 2020 });
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(id);
+  await mediaItemPage.goto(id);
 
-  await expect(filmPage.heading).toBeVisible();
-  await expect(filmPage.about.root).toHaveCount(0);
+  await expect(mediaItemPage.heading).toBeVisible();
+  await expect(mediaItemPage.about.root).toHaveCount(0);
 });
 
 test("a series TMDB knows nothing about shows no About block", async ({ loggedInApi: api, ui }) => {
   test.skip(callsRealTmdb(), "Only the TMDB fake has a series it knows nothing about");
   const { mediaItem } = await newSeries(api);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(mediaItem.id);
+  await mediaItemPage.goto(mediaItem.id);
 
-  await expect(filmPage.heading).toBeVisible();
-  await expect(filmPage.about.root).toHaveCount(0);
+  await expect(mediaItemPage.heading).toBeVisible();
+  await expect(mediaItemPage.about.root).toHaveCount(0);
 });

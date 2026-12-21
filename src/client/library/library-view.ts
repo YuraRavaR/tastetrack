@@ -75,7 +75,7 @@ export function libraryView(
 
 const titleOrder = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
-// Compares two films so that one without a value goes after one with it, and equals stay put.
+// Compares two Media Items so that one without a value goes after one with it, and equals stay put.
 function by<Value>(
   valueIn: (item: LibraryItem) => Value | null | undefined,
   compare: (a: Value, b: Value) => number,
@@ -110,8 +110,8 @@ function decadeOf(year: number): number {
   return Math.floor(year / 10) * 10;
 }
 
-// Whether a film passes the view's filters. One with no year or genres is kept unless that filter
-// is set.
+// Whether a Media Item passes the view's filters. One with no year or genres is kept unless that
+// filter is set.
 function matches(item: LibraryItem, { genre, decade, minRating }: LibraryView): boolean {
   const metadata = item.mediaItem.metadata;
   if (genre !== null && !genresOf(item).includes(genre)) return false;
@@ -122,7 +122,7 @@ function matches(item: LibraryItem, { genre, decade, minRating }: LibraryView): 
   return true;
 }
 
-// The tab's films, given in its own order, as the view shows them.
+// The tab's Media Items, given in its own order, as the view shows them.
 export function showLibrary(items: readonly LibraryItem[], view: LibraryView): LibraryItem[] {
   const shown = items.filter((item) => matches(item, view));
   const compare = comparators[view.sort];
@@ -155,14 +155,15 @@ export function filtersOf(params: URLSearchParams): URLSearchParams {
   return filters;
 }
 
-// The genres the tab's films have, from A to Z, and the chosen one, so that its menu checks it.
+// The genres the tab's Media Items have, from A to Z, and the chosen one, so that its menu checks
+// it.
 export function genreChoices(items: readonly LibraryItem[], chosen: string | null): string[] {
   const genres = new Set(items.flatMap(genresOf));
   if (chosen !== null) genres.add(chosen);
   return [...genres].toSorted(titleOrder.compare);
 }
 
-// The decades the tab's films are from, the newest first, and the chosen one.
+// The decades the tab's Media Items are from, the newest first, and the chosen one.
 export function decadeChoices(items: readonly LibraryItem[], chosen: number | null): number[] {
   const decades = new Set(
     items.flatMap((item) => {

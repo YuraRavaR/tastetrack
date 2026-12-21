@@ -1,12 +1,12 @@
 import type { Page, Response } from "@playwright/test";
 import { step } from "../step";
 import { FavouritesPage } from "./pages/FavouritesPage";
-import { FilmPage } from "./pages/FilmPage";
 import { InvitesPage } from "./pages/InvitesPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { ListPage } from "./pages/ListPage";
 import { ListsPage } from "./pages/ListsPage";
 import { LoginPage } from "./pages/LoginPage";
+import { MediaItemPage } from "./pages/MediaItemPage";
 import { NewPasswordPage } from "./pages/NewPasswordPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SavedPage } from "./pages/SavedPage";
@@ -18,7 +18,7 @@ import { SharedPage } from "./pages/SharedPage";
 // the header, is reached through the page the test is on: ui.listsPage.header.
 export class Ui {
   readonly favouritesPage: FavouritesPage;
-  readonly filmPage: FilmPage;
+  readonly mediaItemPage: MediaItemPage;
   readonly invitesPage: InvitesPage;
   readonly libraryPage: LibraryPage;
   readonly listPage: ListPage;
@@ -33,7 +33,7 @@ export class Ui {
 
   constructor(private readonly page: Page) {
     this.favouritesPage = new FavouritesPage(page);
-    this.filmPage = new FilmPage(page);
+    this.mediaItemPage = new MediaItemPage(page);
     this.invitesPage = new InvitesPage(page);
     this.libraryPage = new LibraryPage(page);
     this.listPage = new ListPage(page);

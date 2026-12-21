@@ -53,13 +53,13 @@ describe("sentences naming the Backlog", () => {
     expect(t("backlog.updateFailed", { backlogName })).toBe(
       "Couldn't update your Reading List. Please try again.",
     );
-    expect(t("backlog.planned", { backlogName, film: "Alien" })).toBe(
+    expect(t("backlog.planned", { backlogName, title: "Alien" })).toBe(
       "Put Alien on your Reading List.",
     );
-    expect(t("backlog.takenOff", { backlogName, film: "Alien" })).toBe(
+    expect(t("backlog.takenOff", { backlogName, title: "Alien" })).toBe(
       "Took Alien off your Reading List.",
     );
-    expect(t("backlog.putBack", { backlogName, film: "Alien" })).toBe(
+    expect(t("backlog.putBack", { backlogName, title: "Alien" })).toBe(
       "Put Alien back on your Reading List.",
     );
   });

@@ -93,13 +93,13 @@ test("the grid's posters load the large image", async ({ page, api, loggedInUi: 
 
 test("tapping a poster opens the film's page", async ({ page, api, loggedInUi: ui }) => {
   const { amelieItem } = await fillLibrary(api);
-  const { libraryPage, filmPage } = ui;
+  const { libraryPage, mediaItemPage } = ui;
   await libraryPage.goto("Watched");
 
   await libraryPage.poster("Watched", "Amélie").link.click();
 
-  await expect(page).toHaveURL(filmPage.path(amelieItem.id));
-  await expect(filmPage.heading).toContainText("Amélie");
+  await expect(page).toHaveURL(mediaItemPage.path(amelieItem.id));
+  await expect(mediaItemPage.heading).toContainText("Amélie");
 });
 
 test("a new User's tabs are empty, and each says how to fill it", async ({

@@ -203,7 +203,7 @@ function ManualMediaItemForm({
       <SheetHeader
         title={
           metadata
-            ? t("manualItem.editTitle", { film: filmLabel(metadata) })
+            ? t("manualItem.editTitle", { title: filmLabel(metadata) })
             : mediaWord(mediaType, "manualNew")
         }
         description={mediaWord(

@@ -34,10 +34,10 @@ for (const [device, viewport] of [
       ui,
     }) => {
       const { id } = await harryPotter(api);
-      const { filmPage } = ui;
-      const { about } = filmPage;
+      const { mediaItemPage } = ui;
+      const { about } = mediaItemPage;
 
-      await filmPage.goto(id);
+      await mediaItemPage.goto(id);
 
       await expect(about.text(harryPotterDescription)).toBeVisible();
       await expect(about.text("From Open Library")).toBeVisible();
@@ -50,9 +50,9 @@ for (const [device, viewport] of [
       ui,
     }) => {
       const { id } = await harryPotter(api);
-      const { filmPage } = ui;
-      const { about } = filmPage;
-      await filmPage.goto(id);
+      const { mediaItemPage } = ui;
+      const { about } = mediaItemPage;
+      await mediaItemPage.goto(id);
       const description = about.text(harryPotterDescription);
 
       await expect(about.moreButton).toBeVisible();
@@ -70,33 +70,33 @@ for (const [device, viewport] of [
 
     test("a short description shows whole, with no More", async ({ loggedInApi: api, ui }) => {
       const { id } = await kafkaOnTheShore(api);
-      const { filmPage } = ui;
+      const { mediaItemPage } = ui;
 
-      await filmPage.goto(id);
+      await mediaItemPage.goto(id);
 
-      await expect(filmPage.about.text(kafkaOnTheShoreDescription)).toBeVisible();
-      await expect(filmPage.about.moreButton).toHaveCount(0);
-      await expect(filmPage.about.lessButton).toHaveCount(0);
+      await expect(mediaItemPage.about.text(kafkaOnTheShoreDescription)).toBeVisible();
+      await expect(mediaItemPage.about.moreButton).toHaveCount(0);
+      await expect(mediaItemPage.about.lessButton).toHaveCount(0);
     });
   });
 }
 
 test("a book with no description shows no About block", async ({ loggedInApi: api, ui }) => {
   const { id } = await hymn(api);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(id);
+  await mediaItemPage.goto(id);
 
-  await expect(filmPage.heading).toBeVisible();
-  await expect(filmPage.about.root).toHaveCount(0);
+  await expect(mediaItemPage.heading).toBeVisible();
+  await expect(mediaItemPage.about.root).toHaveCount(0);
 });
 
 test("a manual book shows no About block", async ({ loggedInApi: api, ui }) => {
   const { id } = await manualBook(api, { title: "Доця", year: 2004 });
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(id);
+  await mediaItemPage.goto(id);
 
-  await expect(filmPage.heading).toBeVisible();
-  await expect(filmPage.about.root).toHaveCount(0);
+  await expect(mediaItemPage.heading).toBeVisible();
+  await expect(mediaItemPage.about.root).toHaveCount(0);
 });

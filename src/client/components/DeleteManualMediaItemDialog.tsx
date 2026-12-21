@@ -65,7 +65,7 @@ export function DeleteManualMediaItemDialog({
   }
 
   const light = isLight(mediaItem.mediaType);
-  const film = mediaItem.metadata
+  const label = mediaItem.metadata
     ? filmLabel(mediaItem.metadata)
     : mediaWord(mediaItem.mediaType, "unknown");
   return (
@@ -79,7 +79,7 @@ export function DeleteManualMediaItemDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("manualItem.deleteTitle", { film })}</AlertDialogTitle>
+          <AlertDialogTitle>{t("manualItem.deleteTitle", { title: label })}</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="flex flex-col gap-2">
               {usage ? (

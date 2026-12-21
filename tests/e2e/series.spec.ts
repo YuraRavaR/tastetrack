@@ -82,25 +82,25 @@ test("a series found in Search opens its page, with its titles, years, seasons a
   loggedInApi: api,
 }) => {
   const { id: mediaItemId } = await breakingBad(api);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("breaking bad", "series");
 
   await searchPage.searchResults.link("Breaking Bad (2008)").click();
 
-  await expect(page).toHaveURL(filmPage.path(mediaItemId));
-  await expect(filmPage.heading).toHaveText("Breaking Bad (2008)Пуститися берега");
-  await expect(filmPage.text("2008–2013 · 5 seasons · Ended")).toBeVisible();
+  await expect(page).toHaveURL(mediaItemPage.path(mediaItemId));
+  await expect(mediaItemPage.heading).toHaveText("Breaking Bad (2008)Пуститися берега");
+  await expect(mediaItemPage.text("2008–2013 · 5 seasons · Ended")).toBeVisible();
   await expect(page).toHaveTitle("Breaking Bad (2008) · TasteTrack");
-  await expect(filmPage.pictureSource).toHaveAttribute(
+  await expect(mediaItemPage.pictureSource).toHaveAttribute(
     "srcset",
     "https://image.tmdb.org/t/p/w1280/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
   );
   await expect(
-    filmPage.posterImage(posterUrl("/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg", "w500")),
+    mediaItemPage.posterImage(posterUrl("/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg", "w500")),
   ).toBeVisible();
   // Before a first Viewing: the About block's More and Українською, then Watched, Want to watch,
   // Start watching and Add to collection, and an empty History with Add a thought.
-  await expect(filmPage.buttons).toHaveText([
+  await expect(mediaItemPage.buttons).toHaveText([
     "More",
     "Українською",
     "Watched",
@@ -109,8 +109,8 @@ test("a series found in Search opens its page, with its titles, years, seasons a
     "Add to collection",
     "Add a thought",
   ]);
-  await expect(filmPage.sectionHeadings).toHaveText(["History"]);
-  await expect(filmPage.main).not.toContainText(otherWording);
+  await expect(mediaItemPage.sectionHeadings).toHaveText(["History"]);
+  await expect(mediaItemPage.main).not.toContainText(otherWording);
 });
 
 test("a running series' years stay open, and a series of one year and one season says so once", async ({
@@ -119,15 +119,15 @@ test("a running series' years stay open, and a series of one year and one season
 }) => {
   const running = await mobLand(api);
   const miniseries = await chernobyl(api);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(running.id);
-  await expect(filmPage.heading).toHaveText("MobLand (2025)Земля Гангстерів");
-  await expect(filmPage.text("2025– · 2 seasons · Returning")).toBeVisible();
+  await mediaItemPage.goto(running.id);
+  await expect(mediaItemPage.heading).toHaveText("MobLand (2025)Земля Гангстерів");
+  await expect(mediaItemPage.text("2025– · 2 seasons · Returning")).toBeVisible();
 
-  await filmPage.goto(miniseries.id);
-  await expect(filmPage.heading).toHaveText("Chernobyl (2019)Чорнобиль");
-  await expect(filmPage.text("2019 · 1 season · Ended")).toBeVisible();
+  await mediaItemPage.goto(miniseries.id);
+  await expect(mediaItemPage.heading).toHaveText("Chernobyl (2019)Чорнобиль");
+  await expect(mediaItemPage.text("2019 · 1 season · Ended")).toBeVisible();
 });
 
 test("a series without a poster shows a placeholder in Search and on its page, over its backdrop", async ({
@@ -135,16 +135,16 @@ test("a series without a poster shows a placeholder in Search and on its page, o
   loggedInApi: api,
 }) => {
   const { id: mediaItemId } = await noPosterSeries(api);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("tmdb fake no poster series", "series");
 
   await expect(
     searchPage.searchResults.result("TMDB Fake No Poster Series (2021)").noPosterPlaceholder,
   ).toBeVisible();
-  await filmPage.goto(mediaItemId);
-  await expect(filmPage.noPosterPlaceholder).toBeVisible();
-  await expect(filmPage.text("2021 · 1 season · Canceled")).toBeVisible();
-  await expect(filmPage.pictureSource).toHaveCount(1);
+  await mediaItemPage.goto(mediaItemId);
+  await expect(mediaItemPage.noPosterPlaceholder).toBeVisible();
+  await expect(mediaItemPage.text("2021 · 1 season · Canceled")).toBeVisible();
+  await expect(mediaItemPage.pictureSource).toHaveCount(1);
 });
 
 test("Want to watch puts a series on the Watchlist of series, apart from the films', and Watched takes it off, with Undo", async ({
@@ -195,24 +195,24 @@ test("a series' second Log Entry starts as no Rewatch, as a new season isn't one
   const film = await alien(api);
   await log(api, series.id, 4, "2025-05-01");
   await log(api, film.id, 4, "2025-05-01");
-  const { filmPage } = ui;
-  await filmPage.goto(series.id);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(series.id);
 
-  await filmPage.watchedAgainButton.click();
+  await mediaItemPage.watchedAgainButton.click();
 
-  const dialog = filmPage.logEntryDialog("MobLand");
+  const dialog = mediaItemPage.logEntryDialog("MobLand");
   await expect(dialog.kindLabel("Watched again")).toBeVisible();
   await expect(dialog.revisitSwitch).not.toBeChecked();
   await expect(dialog.seriesRevisitHint).toBeVisible();
   await dialog.rate("5 stars");
   await dialog.save();
-  await expect(filmPage.historyRows).toHaveCount(2);
-  await expect(filmPage.historyRow(0).revisitBadge).toHaveCount(0);
-  await expect(filmPage.historyRow(1).revisitBadge).toHaveCount(0);
+  await expect(mediaItemPage.historyRows).toHaveCount(2);
+  await expect(mediaItemPage.historyRow(0).revisitBadge).toHaveCount(0);
+  await expect(mediaItemPage.historyRow(1).revisitBadge).toHaveCount(0);
 
-  await filmPage.goto(film.id);
-  await filmPage.watchedAgainButton.click();
-  await expect(filmPage.logEntryDialog("Alien").revisitSwitch).toBeChecked();
+  await mediaItemPage.goto(film.id);
+  await mediaItemPage.watchedAgainButton.click();
+  await expect(mediaItemPage.logEntryDialog("Alien").revisitSwitch).toBeChecked();
 });
 
 test("the Series tile counts its tabs and fans out the Watchlist, and the tabs show each series once", async ({
@@ -328,7 +328,7 @@ test("a series TMDB doesn't have is added by hand with a title, an Original Titl
   page,
   loggedInUi: ui,
 }) => {
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("кайдаш", "series");
   await expect(searchPage.noSeriesMessage).toHaveText("No series found for “кайдаш”.");
 
@@ -346,13 +346,15 @@ test("a series TMDB doesn't have is added by hand with a title, an Original Titl
   const added = searchPage.searchResults.result("Спіймати Кайдаша (Catch Kaidash, 2020)");
   await expect(added.addedByYouLabel).toBeVisible();
   await searchPage.searchResults.link("Спіймати Кайдаша (Catch Kaidash, 2020)").click();
-  await expect(page).toHaveURL(filmPage.anyPath);
-  await expect(filmPage.heading).toHaveText("Спіймати Кайдаша (Catch Kaidash, 2020)");
-  await expect(filmPage.text("You added this series manually. Only you can see it.")).toBeVisible();
-  await expect(filmPage.editSeriesButton).toBeVisible();
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
+  await expect(mediaItemPage.heading).toHaveText("Спіймати Кайдаша (Catch Kaidash, 2020)");
+  await expect(
+    mediaItemPage.text("You added this series manually. Only you can see it."),
+  ).toBeVisible();
+  await expect(mediaItemPage.editSeriesButton).toBeVisible();
   // Only the titles and year, which its heading says: no seasons or status.
-  await expect(filmPage.main).not.toContainText(/season|Returning|Ended/);
-  await expect(filmPage.main).not.toContainText(otherWording);
+  await expect(mediaItemPage.main).not.toContainText(/season|Returning|Ended/);
+  await expect(mediaItemPage.main).not.toContainText(otherWording);
 
   // The same title and year again is warned of first.
   await searchPage.goto("кайдаш", "series");

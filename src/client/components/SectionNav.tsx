@@ -13,7 +13,7 @@ interface Section {
 
 // The app's sections, the one list the header and the tab bar both render. A Media Type is a
 // filter inside a section, so this list doesn't grow with them. A page outside them all, such as
-// a film's page or Settings, marks none.
+// a Media Item's page or Settings, marks none.
 const sections: readonly Section[] = [
   { to: savedPath, icon: Bookmark, label: "saved.nav", within: [savedPath, "/saved/*"] },
   { to: listsPath, icon: LayoutGrid, label: "lists.nav", within: [`${listsPath}/*`] },

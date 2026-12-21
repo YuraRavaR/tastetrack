@@ -52,20 +52,20 @@ import { mediaWord, progressWord } from "../i18n/media-words";
 import { type MessageId, t } from "../i18n/t";
 import { itemPath, listPath } from "../navigation/paths";
 import { EmptyState } from "./EmptyState";
-import { FilmListsDialog, type ListsFilm } from "./FilmListsDialog";
 import { LikeButton, type LikeError, LikeErrorLine } from "./LikeButton";
 import { LogEntryDialog } from "./LogEntryDialog";
 import { ManualMediaItemDialog } from "./ManualMediaItemDialog";
+import { type ListsMediaItem, MediaItemListsDialog } from "./MediaItemListsDialog";
 import { Poster } from "./Poster";
 import { gridByline, PosterGridItem } from "./PosterGridItem";
-import { type FilmAction, FilmActionMessage, Toast } from "./Toast";
+import { type MediaItemAction, MediaItemActionMessage, Toast } from "./Toast";
 
 // The User's last action on a result, which the toast reports.
-type LastAction = FilmAction & { found: Found };
+type LastAction = MediaItemAction & { found: Found };
 
-// What the toast fills in: the film, and its Media Type.
+// What the toast fills in: the result's label, and its Media Type.
 function actionValues(found: Found) {
-  return { film: foundLabel(found), mediaType: foundMediaType(found) };
+  return { title: foundLabel(found), mediaType: foundMediaType(found) };
 }
 
 type PlanError = "backlog_full" | "unavailable";
@@ -111,13 +111,13 @@ const noMatchHints: Partial<Record<MediaType, MessageId>> = {
 // Any result can be marked Watched, which records a Log Entry for it, as a Revisit by default if
 // it is in the Log, and takes it off the Watchlist with an undo. Want to watch is a toggle, which
 // puts a result on the Watchlist or takes it off again, and any result can be added to or taken
-// off the User's Lists. Below the results, a film search doesn't find can be added by hand, and
-// then shows first. A Media Type offers only what it can do (catalog/media-types.ts). When the
-// source is busy, as MusicBrainz can be, its results give way to a box that says so, with Try
-// again (`docs/mockups/albums/`). A song has one button, Add to collection (`docs/mockups/songs/`),
-// and so has an artist, whose row shows their initials, their type, country and years and their
-// disambiguation (`docs/mockups/artists/`).
-export function FilmSearch({ mediaType }: { mediaType: MediaType }) {
+// off the User's Lists. Below the results, a Media Item that search doesn't find can be added by
+// hand, and then shows first. A Media Type offers only what it can do (catalog/media-types.ts).
+// When the source is busy, as MusicBrainz can be, its results give way to a box that says so, with
+// Try again (`docs/mockups/albums/`). A song has one button, Add to collection
+// (`docs/mockups/songs/`), and so has an artist, whose row shows their initials, their type,
+// country and years and their disambiguation (`docs/mockups/artists/`).
+export function CatalogSearch({ mediaType }: { mediaType: MediaType }) {
   const navigate = useNavigate();
   const backlogName = mediaWord(mediaType, "backlog");
   const addable = can(mediaType, "addByHand");
@@ -129,9 +129,9 @@ export function FilmSearch({ mediaType }: { mediaType: MediaType }) {
   // Both blocks are in place once the User's Media Items are ready and the source answered.
   const rememberScroll = useResultsScroll(search.status === "done" && userItemsReady);
   const [logging, setLogging] = useState<Found | null>(null);
-  const [listing, setListing] = useState<ListsFilm | null>(null);
+  const [listing, setListing] = useState<ListsMediaItem | null>(null);
   const [addingManually, setAddingManually] = useState(false);
-  // Films added by hand since the search ran, by the query they were added from.
+  // Media Items added by hand since the search ran, by the query they were added from.
   const [added, setAdded] = useState<{ query: string; found: Found[] }>({ query: "", found: [] });
   const [lastAction, setLastAction] = useState<LastAction | null>(null);
   const [planError, setPlanError] = useState<PlanError | null>(null);
@@ -298,7 +298,7 @@ export function FilmSearch({ mediaType }: { mediaType: MediaType }) {
     userItems.changed();
   }
 
-  // Puts a logged film back on the Watchlist where it was, with its Note.
+  // Puts a logged Media Item back on the Backlog where it was, with its Note.
   async function undo(found: Found, mediaItemId: number, removed: RemovedListItem) {
     clearErrors();
     const outcome = await api.plan({ mediaItemId, ...removed });
@@ -338,7 +338,7 @@ export function FilmSearch({ mediaType }: { mediaType: MediaType }) {
       </p>
       <Toast onDismiss={() => setLastAction(null)}>
         {lastAction && (
-          <FilmActionMessage
+          <MediaItemActionMessage
             action={lastAction}
             {...actionValues(lastAction.found)}
             onUndo={(mediaItemId, removed) => undo(lastAction.found, mediaItemId, removed)}
@@ -354,7 +354,7 @@ export function FilmSearch({ mediaType }: { mediaType: MediaType }) {
       )}
       {openFailure?.query === trimmed && (
         <p role="alert" className="text-destructive text-sm">
-          {t("search.openFailed", { film: foundLabel(openFailure.found) })}
+          {t("search.openFailed", { title: foundLabel(openFailure.found) })}
         </p>
       )}
       {trimmed !== "" && userItems.status === "failed" && (
@@ -460,7 +460,7 @@ export function FilmSearch({ mediaType }: { mediaType: MediaType }) {
         onClose={() => setLogging(null)}
         onLogged={logged}
       />
-      <FilmListsDialog film={listing} onClose={() => setListing(null)} />
+      <MediaItemListsDialog listing={listing} onClose={() => setListing(null)} />
       <ManualMediaItemDialog
         open={addingManually}
         mediaType={mediaType}
@@ -495,10 +495,10 @@ function ResultsBlock({
 }
 
 // "In your Saved": the User's Media Items that match, as covers in a sideways strip on a phone,
-// bleeding to the screen's edges, and in a grid from md. Each cover opens its film's page, where
-// the User acts on it, and remembers the place in the results for coming Back. A square cover is
-// shorter, so an album's is wider in the strip, 120 px (`docs/mockups/albums/`). A song, which
-// only Collections hold, comes "In your Collections", with its artist under its title
+// bleeding to the screen's edges, and in a grid from md. Each cover opens its Media Item's
+// page, where the User acts on it, and remembers the place in the results for coming Back. A square
+// cover is shorter, so an album's is wider in the strip, 120 px (`docs/mockups/albums/`). A song,
+// which only Collections hold, comes "In your Collections", with its artist under its title
 // (`docs/mockups/songs/`), and an artist too, with their round photo and their type
 // (`docs/mockups/artists/`).
 function UserMediaItemMatches({
@@ -767,7 +767,7 @@ function SearchResult({
               onClick={onListed}
             >
               <ListPlus aria-hidden />
-              {t("filmLists.open")}
+              {t("mediaItemLists.open")}
             </Button>
           )}
           {can(mediaType, "collect") && !collectOnly && (
@@ -775,8 +775,8 @@ function SearchResult({
               variant="outline"
               size="icon"
               className="size-11 md:size-9"
-              aria-label={t("filmLists.open")}
-              title={t("filmLists.open")}
+              aria-label={t("mediaItemLists.open")}
+              title={t("mediaItemLists.open")}
               onClick={onListed}
             >
               <ListPlus aria-hidden />

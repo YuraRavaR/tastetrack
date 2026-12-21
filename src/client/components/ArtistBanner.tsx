@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { MediaItem } from "../../shared/api";
 import { photoCredit } from "../catalog/artist-label";
-import { FilmFacts, FilmTitle } from "./FilmTitle";
+import { MediaItemFacts, MediaItemTitle } from "./MediaItemTitle";
 import { Poster } from "./Poster";
 import { useImageFailure } from "./use-image-failure";
 
@@ -31,9 +31,9 @@ export function ArtistBanner({
         <Poster subject={mediaItem} size="large" />
         <div className="flex min-w-0 flex-col gap-1 pb-0.5 sm:pb-1.5">
           <h1 className="font-bold text-[22px] leading-[1.15] tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-[34px] sm:leading-[1.12] sm:tracking-[-0.02em]">
-            <FilmTitle mediaItem={mediaItem} />
+            <MediaItemTitle mediaItem={mediaItem} />
           </h1>
-          <FilmFacts mediaItem={mediaItem} />
+          <MediaItemFacts mediaItem={mediaItem} />
           {sourceLink && <div className="-ml-2.5 self-start">{sourceLink}</div>}
         </div>
       </div>
@@ -72,9 +72,9 @@ export function ArtistBanner({
         </figure>
         <div className="flex min-w-0 flex-col items-center gap-1 sm:items-start sm:pb-7">
           <h1 className="font-bold text-[26px] leading-[1.15] tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-[34px] sm:leading-[1.12] sm:tracking-[-0.02em]">
-            <FilmTitle mediaItem={mediaItem} />
+            <MediaItemTitle mediaItem={mediaItem} />
           </h1>
-          <FilmFacts mediaItem={mediaItem} />
+          <MediaItemFacts mediaItem={mediaItem} />
           {sourceLink && <div className="sm:-ml-2.5">{sourceLink}</div>}
         </div>
       </div>

@@ -33,7 +33,7 @@ export function ArtistCredit({
       )}
       {failed && (
         <span role="alert" className="block text-destructive">
-          {t("search.openFailed", { film: failed })}
+          {t("search.openFailed", { title: failed })}
         </span>
       )}
     </>

@@ -15,12 +15,12 @@ import { BackLink } from "../components/BackLink";
 import { DeleteLogEntryDialog } from "../components/DeleteLogEntryDialog";
 import { DeleteManualMediaItemDialog } from "../components/DeleteManualMediaItemDialog";
 import { DeleteThoughtDialog } from "../components/DeleteThoughtDialog";
-import { FilmActions } from "../components/FilmActions";
-import { FilmBanner } from "../components/FilmBanner";
 import { ItemHistoryRow } from "../components/ItemHistoryRow";
 import { ItemHistoryStats } from "../components/ItemHistoryStats";
 import { EditLogEntryDialog } from "../components/LogEntryDialog";
 import { ManualMediaItemDialog } from "../components/ManualMediaItemDialog";
+import { MediaItemActions } from "../components/MediaItemActions";
+import { MediaItemBanner } from "../components/MediaItemBanner";
 import { MediaItemCollections } from "../components/MediaItemCollections";
 import { ThoughtDialog } from "../components/ThoughtDialog";
 import { ThoughtRow } from "../components/ThoughtRow";
@@ -71,8 +71,8 @@ export function ItemHistoryPage() {
   const [deletingThought, setDeletingThought] = useState<Thought | null>(null);
   const [editingMediaItem, setEditingMediaItem] = useState(false);
   const [deletingMediaItem, setDeletingMediaItem] = useState(false);
-  // The page belongs to no section, so until the film is known the tab shows the app's name alone.
-  // An artist is named without their year.
+  // The page belongs to no section, so until the Media Item is known the tab shows the app's name
+  // alone. An artist is named without their year.
   const mediaItemShown = state.status === "loaded" ? state.history.mediaItem : null;
   const metadata = mediaItemShown?.metadata ?? null;
   usePageTitle(
@@ -137,7 +137,7 @@ export function ItemHistoryPage() {
             sourceLink={sourceUrl && <SourceLink source={sourceName} url={sourceUrl} />}
           />
         ) : (
-          <FilmBanner
+          <MediaItemBanner
             mediaItem={mediaItem}
             sourceLink={
               sourceUrl &&
@@ -158,7 +158,7 @@ export function ItemHistoryPage() {
         {light ? (
           <MediaItemCollections mediaItem={mediaItem} />
         ) : (
-          <FilmActions
+          <MediaItemActions
             history={state.history}
             onChanged={reload}
             onPlanned={(inBacklog) =>

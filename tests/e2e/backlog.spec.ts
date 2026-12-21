@@ -6,7 +6,7 @@ import { expect, test } from "../support/ui/fixtures";
 test("a User plans a film in Search, finds it on the Watchlist, logs it and finds it in Watched", {
   tag: "@smoke",
 }, async ({ loggedInUi: ui }) => {
-  const { searchPage, savedPage, libraryPage, filmPage } = ui;
+  const { searchPage, savedPage, libraryPage, mediaItemPage } = ui;
   await searchPage.goto();
   await searchPage.search("alien");
   const alien = searchPage.searchResults.result("Alien (1979)");
@@ -27,13 +27,13 @@ test("a User plans a film in Search, finds it on the Watchlist, logs it and find
   await expect(savedAlien.root).toContainText("Watchlist");
   await expect(alien.root).toHaveCount(0);
   await savedAlien.link.click();
-  await filmPage.watchedButton.click();
-  const dialog = filmPage.logEntryDialog("Alien");
+  await mediaItemPage.watchedButton.click();
+  const dialog = mediaItemPage.logEntryDialog("Alien");
   await dialog.rate("4 stars");
   await dialog.save();
   await expect(dialog.root).toBeHidden();
 
-  await filmPage.toast.goToWatchedLink.click();
+  await mediaItemPage.toast.goToWatchedLink.click();
   await expect(libraryPage.posters("Watched")).toHaveText([/Alien/]);
   await expect(libraryPage.poster("Watched", "Alien").rating("4 stars")).toBeVisible();
   await expect(libraryPage.tab("Watchlist")).toHaveAccessibleName("Watchlist 0");

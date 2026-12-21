@@ -20,7 +20,7 @@ for (const { device, viewport } of [
     loggedInUi: ui,
   }) => {
     await page.setViewportSize(viewport);
-    const { searchPage, filmPage } = ui;
+    const { searchPage, mediaItemPage } = ui;
     await searchPage.goto("доця", "book");
     await expect(searchPage.noBooksMessage).toHaveText("No books found for “доця”.");
 
@@ -46,12 +46,14 @@ for (const { device, viewport } of [
 
     await searchPage.openLibraryResults.link(dotsia).click();
 
-    await expect(page).toHaveURL(filmPage.anyPath);
-    await expect(filmPage.heading).toHaveText(`${dotsia} (2019)`);
-    await expect(filmPage.text(`${author}, Translator Name`)).toBeVisible();
-    await expect(filmPage.text("You added this book manually. Only you can see it.")).toBeVisible();
-    await expect(filmPage.noCoverPlaceholder.first()).toBeVisible();
-    await expect(filmPage.main).not.toContainText(filmWords);
+    await expect(page).toHaveURL(mediaItemPage.anyPath);
+    await expect(mediaItemPage.heading).toHaveText(`${dotsia} (2019)`);
+    await expect(mediaItemPage.text(`${author}, Translator Name`)).toBeVisible();
+    await expect(
+      mediaItemPage.text("You added this book manually. Only you can see it."),
+    ).toBeVisible();
+    await expect(mediaItemPage.noCoverPlaceholder.first()).toBeVisible();
+    await expect(mediaItemPage.main).not.toContainText(filmWords);
   });
 
   test(`adding a book with the title and year of one already added warns first, then adds it anyway (${device})`, async ({
@@ -88,20 +90,20 @@ test("a manual book's page edits its authors, and deletes it in a book's words",
   loggedInApi: api,
 }) => {
   const book = await manualBook(api, { title: dotsia, year: 2019, authors: [author] });
-  const { filmPage, libraryPage } = ui;
-  await filmPage.goto(book.id);
+  const { mediaItemPage, libraryPage } = ui;
+  await mediaItemPage.goto(book.id);
 
-  await filmPage.editBookButton.click();
-  const editing = filmPage.editFilmDialog(`${dotsia} (2019)`);
+  await mediaItemPage.editBookButton.click();
+  const editing = mediaItemPage.editMediaItemDialog(`${dotsia} (2019)`);
   await expect(editing.authorsInput).toHaveValue(author);
   await expect(editing.root).toContainText("Change the details you gave for this book.");
   await editing.authorsInput.fill(`${author}, Someone Else`);
   await editing.saveButton.click();
   await expect(editing.root).toBeHidden();
-  await expect(filmPage.text(`${author}, Someone Else`)).toBeVisible();
+  await expect(mediaItemPage.text(`${author}, Someone Else`)).toBeVisible();
 
-  await filmPage.deleteBookButton.click();
-  const confirm = filmPage.deleteFilmDialog(`${dotsia} (2019)`);
+  await mediaItemPage.deleteBookButton.click();
+  const confirm = mediaItemPage.deleteMediaItemDialog(`${dotsia} (2019)`);
   await expect(confirm.root).toContainText(
     "It isn't on your Reading list or in any of your Collections.",
   );
@@ -115,17 +117,19 @@ test("a page with no such Media Item, and one that fails to load, say so without
   loggedInUi: ui,
   loggedInApi: api,
 }) => {
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(2_000_000_000);
+  await mediaItemPage.goto(2_000_000_000);
 
-  await expect(filmPage.errorMessage).toHaveText("There's nothing here. It may have been deleted.");
+  await expect(mediaItemPage.errorMessage).toHaveText(
+    "There's nothing here. It may have been deleted.",
+  );
 
   const book = await manualBook(api, { title: dotsia });
   await page.route(`**/api/catalog/items/${book.id}/history`, (route) => {
     return route.fulfill({ status: 500, json: { error: "internal_error" } });
   });
-  await filmPage.goto(book.id);
+  await mediaItemPage.goto(book.id);
 
-  await expect(filmPage.errorMessage).toHaveText("Couldn't load this page. Please try again.");
+  await expect(mediaItemPage.errorMessage).toHaveText("Couldn't load this page. Please try again.");
 });

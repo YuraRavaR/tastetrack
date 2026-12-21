@@ -174,7 +174,7 @@ test("Add to collection from Search puts an artist in a Collection of artists, t
   await searchPage.musicBrainzResults.result("Океан Ельзи").addToListButton.click();
 
   // Only Collections of artists, the one added to last first, and the artist named without a year.
-  const dialog = searchPage.filmListsDialog("Океан Ельзи");
+  const dialog = searchPage.mediaItemListsDialog("Океан Ельзи");
   await expect(dialog.root).toContainText(
     "Tick a Collection to add the artist, untick it to take the artist off.",
   );
@@ -198,12 +198,12 @@ test("the picker makes a Collection of artists in place, with the artist in it, 
 }) => {
   await createList(api, "Favourite songs", "song");
   const okeanElzyItem = await okeanElzy(api);
-  const { filmPage } = ui;
-  await filmPage.goto(okeanElzyItem.id);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(okeanElzyItem.id);
 
-  await filmPage.addToListButton.click();
+  await mediaItemPage.addToListButton.click();
 
-  const dialog = filmPage.filmListsDialog("Океан Ельзи");
+  const dialog = mediaItemPage.mediaItemListsDialog("Океан Ельзи");
   await expect(
     dialog.text("You have no Collections of artists yet. Make one, and this artist goes into it."),
   ).toBeVisible();
@@ -211,7 +211,7 @@ test("the picker makes a Collection of artists in place, with the artist in it, 
   await dialog.createAndAdd("Bands to show a friend");
   await expect(dialog.checkbox("Bands to show a friend")).toBeChecked();
   await dialog.done();
-  await expect(filmPage.collectionRows).toHaveText([/^Bands to show a friend\s*1 artist$/]);
+  await expect(mediaItemPage.collectionRows).toHaveText([/^Bands to show a friend\s*1 artist$/]);
 });
 
 test("an artist's page has their whole photo over a blurred copy, its credit, their facts, the link to MusicBrainz, their Collections and their albums, and no History", async ({
@@ -222,43 +222,46 @@ test("an artist's page has their whole photo over a blurred copy, its credit, th
   const okeanElzyItem = await okeanElzy(api);
   const friend = await createList(api, "Bands to show a friend", "artist");
   await addToList(api, friend.id, okeanElzyItem.id);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(okeanElzyItem.id);
+  await mediaItemPage.goto(okeanElzyItem.id);
 
-  await expect(filmPage.heading).toHaveText("Океан Ельзи");
-  await expect(filmPage.text("Group · Ukraine · 1994–")).toBeVisible();
+  await expect(mediaItemPage.heading).toHaveText("Океан Ельзи");
+  await expect(mediaItemPage.text("Group · Ukraine · 1994–")).toBeVisible();
   await expect(page).toHaveTitle("Океан Ельзи · TasteTrack");
   // The whole photo, as wide as it is, not cropped round or square.
-  await expect(filmPage.artistPhoto).toHaveAttribute("src", okeanElzyItem.metadata.photoUrls.large);
-  await expect(filmPage.artistPhoto).toHaveJSProperty("complete", true);
-  const photo = await box(filmPage.artistPhoto);
+  await expect(mediaItemPage.artistPhoto).toHaveAttribute(
+    "src",
+    okeanElzyItem.metadata.photoUrls.large,
+  );
+  await expect(mediaItemPage.artistPhoto).toHaveJSProperty("complete", true);
+  const photo = await box(mediaItemPage.artistPhoto);
   expect(photo.width / photo.height).toBeCloseTo(5 / 3, 1);
-  await expect(filmPage.artistPhotoCopy).toHaveCSS("filter", /blur/);
-  await expect(filmPage.photoCreditLink).toHaveText(
+  await expect(mediaItemPage.artistPhotoCopy).toHaveCSS("filter", /blur/);
+  await expect(mediaItemPage.photoCreditLink).toHaveText(
     "Photo: Alexander Khanin · CC BY-SA 4.0 · Wikimedia Commons",
   );
-  await expect(filmPage.photoCreditLink).toHaveAttribute(
+  await expect(mediaItemPage.photoCreditLink).toHaveAttribute(
     "href",
     "https://commons.wikimedia.org/wiki/File:OkeanElzi25.jpg",
   );
-  await expect(filmPage.photoCreditLink).toHaveAttribute("target", "_blank");
-  await expect(filmPage.musicBrainzLink).toHaveAttribute("href", artistPage(okeanElzyId));
-  await expect(filmPage.collectionRows).toHaveText([/^Bands to show a friend\s*1 artist$/]);
+  await expect(mediaItemPage.photoCreditLink).toHaveAttribute("target", "_blank");
+  await expect(mediaItemPage.musicBrainzLink).toHaveAttribute("href", artistPage(okeanElzyId));
+  await expect(mediaItemPage.collectionRows).toHaveText([/^Bands to show a friend\s*1 artist$/]);
   // Oldest first, an album's year under its title.
-  await expect(filmPage.albumsHeading).toHaveText(/^Albums and EPs\s*11$/);
+  await expect(mediaItemPage.albumsHeading).toHaveText(/^Albums and EPs\s*11$/);
   // The fake's Cover Art Archive has covers for few, so the rest are set in type.
-  await expect(filmPage.albums.first()).toHaveText(/Там, де нас нема\s*1998$/);
-  await expect(filmPage.albums.last()).toHaveText(/Lighthouse\s*2024$/);
-  await expect(filmPage.historyHeading).toHaveCount(0);
-  await expect(filmPage.addThoughtButton).toHaveCount(0);
-  await expect(filmPage.main).not.toContainText(libraryWording);
+  await expect(mediaItemPage.albums.first()).toHaveText(/Там, де нас нема\s*1998$/);
+  await expect(mediaItemPage.albums.last()).toHaveText(/Lighthouse\s*2024$/);
+  await expect(mediaItemPage.historyHeading).toHaveCount(0);
+  await expect(mediaItemPage.addThoughtButton).toHaveCount(0);
+  await expect(mediaItemPage.main).not.toContainText(libraryWording);
 
-  await filmPage.album("Земля").click();
+  await mediaItemPage.album("Земля").click();
 
-  await expect(page).toHaveURL(filmPage.anyPath);
-  await expect(filmPage.heading).toHaveText("Земля");
-  await expect(filmPage.text("2013 · Океан Ельзи")).toBeVisible();
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
+  await expect(mediaItemPage.heading).toHaveText("Земля");
+  await expect(mediaItemPage.text("2013 · Океан Ельзи")).toBeVisible();
 });
 
 test("an artist with no photo shows their initials and no blurred copy, and one in no Collection says so", async ({
@@ -266,19 +269,19 @@ test("an artist with no photo shows their initials and no blurred copy, and one 
   loggedInApi: api,
 }) => {
   const nirvana = await artist(api, "Nirvana", nirvanaUkId);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(nirvana.id);
+  await mediaItemPage.goto(nirvana.id);
 
-  await expect(filmPage.initials("Nirvana")).toHaveText("N");
-  const initials = await box(filmPage.initials("Nirvana"));
+  await expect(mediaItemPage.initials("Nirvana")).toHaveText("N");
+  const initials = await box(mediaItemPage.initials("Nirvana"));
   expect([initials.width, initials.height]).toEqual([176, 176]);
-  await expect(filmPage.artistPhoto).toHaveCount(0);
-  await expect(filmPage.photoCreditLink).toHaveCount(0);
-  await expect(filmPage.text("Group · United Kingdom · 1967–")).toBeVisible();
-  await expect(filmPage.text("60s band from the UK")).toHaveCSS("font-style", "italic");
-  await expect(filmPage.notKeptMessage).toBeVisible();
-  await expect(filmPage.noAlbumsMessage).toBeVisible();
+  await expect(mediaItemPage.artistPhoto).toHaveCount(0);
+  await expect(mediaItemPage.photoCreditLink).toHaveCount(0);
+  await expect(mediaItemPage.text("Group · United Kingdom · 1967–")).toBeVisible();
+  await expect(mediaItemPage.text("60s band from the UK")).toHaveCSS("font-style", "italic");
+  await expect(mediaItemPage.notKeptMessage).toBeVisible();
+  await expect(mediaItemPage.noAlbumsMessage).toBeVisible();
 });
 
 test("on a phone an artist's photo sits whole under Back, the facts centred under it, and seven chips fit a 320 px phone", async ({
@@ -288,27 +291,27 @@ test("on a phone an artist's photo sits whole under Back, the facts centred unde
 }) => {
   await page.setViewportSize(phone);
   const okeanElzyItem = await okeanElzy(api);
-  const { filmPage, searchPage } = ui;
+  const { mediaItemPage, searchPage } = ui;
 
-  await filmPage.goto(okeanElzyItem.id);
+  await mediaItemPage.goto(okeanElzyItem.id);
 
   const [photo, heading, main] = await Promise.all([
-    box(filmPage.artistPhoto),
-    box(filmPage.heading),
-    box(filmPage.main),
+    box(mediaItemPage.artistPhoto),
+    box(mediaItemPage.heading),
+    box(mediaItemPage.main),
   ]);
   expect(photo.x + photo.width / 2).toBeCloseTo(main.x + main.width / 2, 0);
   expect(heading.x + heading.width / 2).toBeCloseTo(main.x + main.width / 2, 0);
   expect(photo.width).toBeLessThanOrEqual(main.width);
-  const add = await box(filmPage.addToListButton);
+  const add = await box(mediaItemPage.addToListButton);
   expect(add.height).toBe(48);
   // Three covers a row.
   const tops = await Promise.all(
-    [0, 1, 2, 3].map(async (index) => (await box(filmPage.albums.nth(index))).y),
+    [0, 1, 2, 3].map(async (index) => (await box(mediaItemPage.albums.nth(index))).y),
   );
   expect(tops.slice(0, 3)).toEqual([tops[0], tops[0], tops[0]]);
   expect(tops[3]).toBeGreaterThan(tops[0] ?? 0);
-  await expect(filmPage.backLink).toHaveAttribute("href", "/collections?type=artist");
+  await expect(mediaItemPage.backLink).toHaveAttribute("href", "/collections?type=artist");
 
   await searchPage.goto("Океан Ельзи", "artist");
   const row = searchPage.musicBrainzResults.result("Океан Ельзи");
@@ -335,31 +338,31 @@ test("an album's and a song's page link each credited artist to their page, and 
     year: 2009,
     authors: ["Сусідський Квас"],
   });
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(bedouin.id);
+  await mediaItemPage.goto(bedouin.id);
   // Each artist a link, the joining phrase text.
-  await expect(filmPage.creditedArtist("Bedouin")).toBeVisible();
-  await expect(filmPage.creditedArtist("DakhaBrakha")).toBeVisible();
-  await expect(filmPage.text("2022 · Bedouin, DakhaBrakha · EP")).toBeVisible();
+  await expect(mediaItemPage.creditedArtist("Bedouin")).toBeVisible();
+  await expect(mediaItemPage.creditedArtist("DakhaBrakha")).toBeVisible();
+  await expect(mediaItemPage.text("2022 · Bedouin, DakhaBrakha · EP")).toBeVisible();
 
-  await filmPage.goto(garage.id);
-  await expect(filmPage.text("2009 · Сусідський Квас")).toBeVisible();
-  await expect(filmPage.creditedArtist("Сусідський Квас")).toHaveCount(0);
+  await mediaItemPage.goto(garage.id);
+  await expect(mediaItemPage.text("2009 · Сусідський Квас")).toBeVisible();
+  await expect(mediaItemPage.creditedArtist("Сусідський Квас")).toHaveCount(0);
 
-  await filmPage.goto(obiimyItem.id);
-  await filmPage.creditedArtist("Океан Ельзи").click();
-  await expect(page).toHaveURL(filmPage.anyPath);
-  await expect(filmPage.heading).toHaveText("Океан Ельзи");
-  await expect(filmPage.text("Group · Ukraine · 1994–")).toBeVisible();
+  await mediaItemPage.goto(obiimyItem.id);
+  await mediaItemPage.creditedArtist("Океан Ельзи").click();
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
+  await expect(mediaItemPage.heading).toHaveText("Океан Ельзи");
+  await expect(mediaItemPage.text("Group · Ukraine · 1994–")).toBeVisible();
   const okeanElzyPage = page.url();
 
-  await filmPage.goto(zemlyaItem.id);
-  await expect(filmPage.creditedArtist("Океан Ельзи")).toHaveCSS(
+  await mediaItemPage.goto(zemlyaItem.id);
+  await expect(mediaItemPage.creditedArtist("Океан Ельзи")).toHaveCSS(
     "text-decoration-line",
     "underline",
   );
-  await filmPage.creditedArtist("Океан Ельзи").click();
+  await mediaItemPage.creditedArtist("Океан Ельзи").click();
   // The same artist's page, already in the catalog.
   await expect(page).toHaveURL(okeanElzyPage);
 });
@@ -368,7 +371,7 @@ test("an artist MusicBrainz doesn't have is added by hand with a name and no yea
   page,
   loggedInUi: ui,
 }) => {
-  const { searchPage, filmPage, listsPage } = ui;
+  const { searchPage, mediaItemPage, listsPage } = ui;
   await searchPage.goto("Сусіди знизу", "artist");
 
   await searchPage.addManuallyButton.click();
@@ -383,21 +386,25 @@ test("an artist MusicBrainz doesn't have is added by hand with a name and no yea
   await expect(added.addedByYouLabel).toBeVisible();
   await expect(added.initials("Сусіди знизу")).toHaveText("СЗ");
   await searchPage.musicBrainzResults.link("Сусіди знизу").click();
-  await expect(page).toHaveURL(filmPage.anyPath);
-  await expect(filmPage.initials("Сусіди знизу")).toBeVisible();
-  await expect(filmPage.text("You added this artist manually. Only you can see it.")).toBeVisible();
-  await expect(filmPage.musicBrainzLink).toHaveCount(0);
-  await expect(filmPage.albumsHeading).toHaveCount(0);
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
+  await expect(mediaItemPage.initials("Сусіди знизу")).toBeVisible();
+  await expect(
+    mediaItemPage.text("You added this artist manually. Only you can see it."),
+  ).toBeVisible();
+  await expect(mediaItemPage.musicBrainzLink).toHaveCount(0);
+  await expect(mediaItemPage.albumsHeading).toHaveCount(0);
 
-  await filmPage.addToListButton.click();
-  const dialog = filmPage.filmListsDialog("Сусіди знизу");
+  await mediaItemPage.addToListButton.click();
+  const dialog = mediaItemPage.mediaItemListsDialog("Сусіди знизу");
   await dialog.createAndAdd("Bands to show a friend");
   await dialog.done();
   // The row's cover is the artist's initials.
-  await expect(filmPage.collectionRows).toHaveText([/^СЗ\s*Bands to show a friend\s*1 artist$/]);
+  await expect(mediaItemPage.collectionRows).toHaveText([
+    /^СЗ\s*Bands to show a friend\s*1 artist$/,
+  ]);
 
-  await filmPage.deleteArtistButton.click();
-  const confirm = filmPage.deleteFilmDialog("Сусіди знизу");
+  await mediaItemPage.deleteArtistButton.click();
+  const confirm = mediaItemPage.deleteMediaItemDialog("Сусіди знизу");
   await expect(confirm.root).toContainText("It will be removed from 1 Collection.");
   await confirm.confirm("Delete");
   await expect(page).toHaveURL(listsPage.path("artist"));

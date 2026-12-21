@@ -10,9 +10,10 @@ export interface MetadataFill {
   loading(mediaItem: MediaItem): boolean;
 }
 
-// A page fills only a few films missing from the catalog cache and shows the rest as placeholders
-// (ADR-0004). This loads those, `maxMetadataFills` at a time, one request after another, in page
-// order, and each film once per page view: one its source doesn't answer for stays unavailable.
+// A page fills only a few Media Items missing from the catalog cache and shows the rest as
+// placeholders (ADR-0004). This loads those, `maxMetadataFills` at a time, one request after
+// another, in page order, and each Media Item once per page view: one its source doesn't answer for
+// stays unavailable.
 export function useMetadataFill(mediaItems: readonly MediaItem[]): MetadataFill {
   // What follow-ups found, by Media Item id: null where the source didn't answer.
   const [found, setFound] = useState<ReadonlyMap<number, MediaItem | null>>(new Map());

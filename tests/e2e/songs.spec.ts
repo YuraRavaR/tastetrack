@@ -178,14 +178,14 @@ test("a song another User added links to its page from Search, and one in the Us
   const karmaPoliceItem = await karmaPolice(api);
   const road = await createList(api, "For the road", "song");
   await addToList(api, road.id, karmaPoliceItem.id);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
 
   await searchPage.goto("Шум Go_A", "song");
 
   // In the catalog already, so its row opens its page as it is.
   await expect(searchPage.musicBrainzResults.link("Шум")).toHaveAttribute(
     "href",
-    filmPage.path(shumItem.id),
+    mediaItemPage.path(shumItem.id),
   );
   await searchPage.search("Karma Police Radiohead");
   await expect(searchPage.collectionsMatches.films).toHaveText([
@@ -224,7 +224,7 @@ test("Add to collection from Search puts a song in a Collection of songs, the la
   await searchPage.musicBrainzResults.result("Обійми", "from Земля").addToListButton.click();
 
   // Only Collections of songs, For the road first, as it was added to last.
-  const dialog = searchPage.filmListsDialog("Обійми (2013)");
+  const dialog = searchPage.mediaItemListsDialog("Обійми (2013)");
   await expect(dialog.root).toContainText(
     "Tick a Collection to add the song, untick it to take the song off.",
   );
@@ -255,7 +255,7 @@ test("the picker makes a Collection of songs in place, with the song in it, and 
   const { searchPage, listsPage } = ui;
   await searchPage.goto("Шум Go_A", "song");
   await searchPage.musicBrainzResults.result("Шум").addToListButton.click();
-  const dialog = searchPage.filmListsDialog("Шум (2021)");
+  const dialog = searchPage.mediaItemListsDialog("Шум (2021)");
 
   await dialog.newListButton.click();
   await expect(dialog.root).toHaveAccessibleName("New collection");
@@ -286,12 +286,12 @@ test("with no Collection of songs, the picker offers to make one at once", async
 }) => {
   await createList(api, "Albums to start with", "album");
   const obiimyItem = await obiimy(api);
-  const { filmPage } = ui;
-  await filmPage.goto(obiimyItem.id);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(obiimyItem.id);
 
-  await filmPage.addToListButton.click();
+  await mediaItemPage.addToListButton.click();
 
-  const dialog = filmPage.filmListsDialog("Обійми (2013)");
+  const dialog = mediaItemPage.mediaItemListsDialog("Обійми (2013)");
   await expect(
     dialog.text("You have no Collections of songs yet. Make one, and this song goes into it."),
   ).toBeVisible();
@@ -299,7 +299,7 @@ test("with no Collection of songs, the picker offers to make one at once", async
   await dialog.createAndAdd("Favourite songs");
   await expect(dialog.checkbox("Favourite songs")).toBeChecked();
   await dialog.done();
-  await expect(filmPage.collectionRows).toHaveText([/^Favourite songs\s*1 song$/]);
+  await expect(mediaItemPage.collectionRows).toHaveText([/^Favourite songs\s*1 song$/]);
 });
 
 test("a song's page has its cover over a blurred copy, its facts, the link to MusicBrainz and its Collections, and no History, Thoughts or Planned", async ({
@@ -313,36 +313,36 @@ test("a song's page has its cover over a blurred copy, its facts, the link to Mu
   await addToList(api, road.id, karmaPoliceItem.id, 30);
   await addToList(api, favourites.id, obiimyItem.id, 20);
   await addToList(api, road.id, obiimyItem.id, 10);
-  const { filmPage, listPage } = ui;
+  const { mediaItemPage, listPage } = ui;
 
-  await filmPage.goto(obiimyItem.id);
+  await mediaItemPage.goto(obiimyItem.id);
 
-  await expect(filmPage.heading).toHaveText("Обійми");
-  await expect(filmPage.text("2013 · Океан Ельзи · from Земля")).toBeVisible();
+  await expect(mediaItemPage.heading).toHaveText("Обійми");
+  await expect(mediaItemPage.text("2013 · Океан Ельзи · from Земля")).toBeVisible();
   await expect(page).toHaveTitle("Обійми (2013) · TasteTrack");
-  await expect(filmPage.pictureImage).toHaveCSS("filter", /blur/);
-  const cover = await box(filmPage.posterImage(obiimyItem.metadata.coverUrls.large));
-  const main = await box(filmPage.main);
+  await expect(mediaItemPage.pictureImage).toHaveCSS("filter", /blur/);
+  const cover = await box(mediaItemPage.posterImage(obiimyItem.metadata.coverUrls.large));
+  const main = await box(mediaItemPage.main);
   expect(cover.width).toBe(cover.height);
   // Centred from sm.
   expect(cover.x + cover.width / 2).toBeCloseTo(main.x + main.width / 2, 0);
-  await expect(filmPage.musicBrainzLink).toHaveAttribute("href", recordingPage(obiimyId));
-  await expect(filmPage.musicBrainzLink).toHaveAttribute("target", "_blank");
+  await expect(mediaItemPage.musicBrainzLink).toHaveAttribute("href", recordingPage(obiimyId));
+  await expect(mediaItemPage.musicBrainzLink).toHaveAttribute("target", "_blank");
   // The artist in the facts line opens their page (`docs/mockups/artists/`).
-  await expect(filmPage.buttons).toHaveText(["Океан Ельзи", "Add to collection"]);
-  await expect(filmPage.historyHeading).toHaveCount(0);
-  await expect(filmPage.about.root).toHaveCount(0);
+  await expect(mediaItemPage.buttons).toHaveText(["Океан Ельзи", "Add to collection"]);
+  await expect(mediaItemPage.historyHeading).toHaveCount(0);
+  await expect(mediaItemPage.about.root).toHaveCount(0);
   // The Collection last added to first, each with its first cover and its count.
-  await expect(filmPage.collectionRows).toHaveText([
+  await expect(mediaItemPage.collectionRows).toHaveText([
     /^For the road\s*2 songs$/,
     /^Favourite songs\s*1 song$/,
   ]);
-  await expect(filmPage.collectionCover("For the road")).toHaveAttribute(
+  await expect(mediaItemPage.collectionCover("For the road")).toHaveAttribute(
     "src",
     karmaPoliceItem.metadata.coverUrls.small,
   );
-  await expect(filmPage.main).not.toContainText(libraryWording);
-  await filmPage.collectionRows.first().click();
+  await expect(mediaItemPage.main).not.toContainText(libraryWording);
+  await mediaItemPage.collectionRows.first().click();
   await expect(page).toHaveURL(listPage.path(road.id));
 });
 
@@ -351,13 +351,13 @@ test("a song in no Collection says so, and one without a cover shows the note", 
   loggedInApi: api,
 }) => {
   const garage = await manualSong(api, { title: "Пісня з гаража", authors: ["Сусідський Квас"] });
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(garage.id);
+  await mediaItemPage.goto(garage.id);
 
-  await expect(filmPage.notInCollectionsMessage).toBeVisible();
-  await expect(filmPage.picture).toHaveCount(0);
-  const note = await box(filmPage.noCoverPlaceholder);
+  await expect(mediaItemPage.notInCollectionsMessage).toBeVisible();
+  await expect(mediaItemPage.picture).toHaveCount(0);
+  const note = await box(mediaItemPage.noCoverPlaceholder);
   expect([note.width, note.height]).toEqual([176, 176]);
 });
 
@@ -367,7 +367,7 @@ test("on a phone a song's row has a square cover and its button under the words,
   loggedInApi: api,
 }) => {
   await page.setViewportSize(phone);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("Обійми Океан Ельзи", "song");
 
   const row = searchPage.musicBrainzResults.result("Обійми", "from Земля");
@@ -376,14 +376,14 @@ test("on a phone a song's row has a square cover and its button under the words,
   expect(button.height).toBe(44);
   const obiimyItem = await obiimy(api);
 
-  await filmPage.goto(obiimyItem.id);
-  const picture = await box(filmPage.picture);
+  await mediaItemPage.goto(obiimyItem.id);
+  const picture = await box(mediaItemPage.picture);
   expect([picture.x, picture.width, picture.height]).toEqual([0, phone.width, phone.width]);
-  await expect(filmPage.pictureImage).not.toHaveCSS("filter", /blur/);
-  await expect(filmPage.posterImage(obiimyItem.metadata.coverUrls.large)).toBeHidden();
-  const add = await box(filmPage.addToListButton);
+  await expect(mediaItemPage.pictureImage).not.toHaveCSS("filter", /blur/);
+  await expect(mediaItemPage.posterImage(obiimyItem.metadata.coverUrls.large)).toBeHidden();
+  const add = await box(mediaItemPage.addToListButton);
   expect(add.height).toBe(48);
-  await expect(filmPage.backLink).toHaveAttribute("href", "/collections?type=song");
+  await expect(mediaItemPage.backLink).toHaveAttribute("href", "/collections?type=song");
 
   // Seven chips fit a 320 px phone without a sideways scroll (`docs/mockups/artists/`).
   await page.setViewportSize({ width: 320, height: 640 });
@@ -401,7 +401,7 @@ test("a song MusicBrainz doesn't have is added by hand with its artists and no y
   loggedInApi: api,
 }) => {
   await manualAlbum(api, { title: "Записи з гаража", year: 2009, authors: ["Сусідський Квас"] });
-  const { searchPage, filmPage, listsPage } = ui;
+  const { searchPage, mediaItemPage, listsPage } = ui;
   await searchPage.goto("Пісня з гаража", "song");
 
   await searchPage.addManuallyButton.click();
@@ -416,20 +416,22 @@ test("a song MusicBrainz doesn't have is added by hand with its artists and no y
   await expect(added.addedByYouLabel).toBeVisible();
   await expect(added.text("Сусідський Квас")).toBeVisible();
   await searchPage.musicBrainzResults.link("Пісня з гаража").click();
-  await expect(page).toHaveURL(filmPage.anyPath);
-  await expect(filmPage.text("You added this song manually. Only you can see it.")).toBeVisible();
-  await expect(filmPage.musicBrainzLink).toHaveCount(0);
-  await expect(filmPage.editSongButton).toBeVisible();
-  await expect(filmPage.deleteSongButton).toBeVisible();
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
+  await expect(
+    mediaItemPage.text("You added this song manually. Only you can see it."),
+  ).toBeVisible();
+  await expect(mediaItemPage.musicBrainzLink).toHaveCount(0);
+  await expect(mediaItemPage.editSongButton).toBeVisible();
+  await expect(mediaItemPage.deleteSongButton).toBeVisible();
 
-  await filmPage.addToListButton.click();
-  const dialog = filmPage.filmListsDialog("Пісня з гаража");
+  await mediaItemPage.addToListButton.click();
+  const dialog = mediaItemPage.mediaItemListsDialog("Пісня з гаража");
   await dialog.createAndAdd("Songs to show a friend");
   await dialog.done();
-  await expect(filmPage.collectionRows).toHaveText([/^Songs to show a friend\s*1 song$/]);
+  await expect(mediaItemPage.collectionRows).toHaveText([/^Songs to show a friend\s*1 song$/]);
 
-  await filmPage.deleteSongButton.click();
-  const confirm = filmPage.deleteFilmDialog("Пісня з гаража");
+  await mediaItemPage.deleteSongButton.click();
+  const confirm = mediaItemPage.deleteMediaItemDialog("Пісня з гаража");
   await expect(confirm.root).toContainText("It will be removed from 1 Collection.");
   await expect(confirm.root).not.toContainText(/Log Entr|list/);
   await confirm.confirm("Delete");
@@ -492,12 +494,12 @@ test("search for a song and add it to a Collection", {
   const result = searchPage.musicBrainzResults.result("Обійми", "Океан Ельзи");
 
   await result.addToListButton.click();
-  await searchPage.filmListsDialog("Обійми (2013)").createAndAdd("Favourite songs");
+  await searchPage.mediaItemListsDialog("Обійми (2013)").createAndAdd("Favourite songs");
 
   await expect(
-    searchPage.filmListsDialog("Обійми (2013)").checkbox("Favourite songs"),
+    searchPage.mediaItemListsDialog("Обійми (2013)").checkbox("Favourite songs"),
   ).toBeChecked();
-  await searchPage.filmListsDialog("Обійми (2013)").done();
+  await searchPage.mediaItemListsDialog("Обійми (2013)").done();
   await searchPage.mainNav.link("Collections").click();
   await listsPage.songsChip.click();
   await listsPage.listLink("Favourite songs").click();

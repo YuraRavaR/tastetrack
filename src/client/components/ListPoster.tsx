@@ -30,15 +30,16 @@ export function listItemLabel(item: ListItem): string {
 
 type ListPosterProps = {
   item: ListItem;
-  // True while the page loads the film's metadata.
+  // True while the page loads the Media Item's metadata.
   loading: boolean;
-  // 1 for the first film.
+  // 1 for the first Media Item.
   place: number;
   listName: string;
   last: boolean;
   // True while the User reorders the List: arrows over the poster replace its link and ⋯.
   reordering: boolean;
-  // Moves the film to `position`, counted from 0, and settles once the List shows the new order.
+  // Moves the Media Item to `position`, counted from 0, and settles once the List shows the new
+  // order.
   onMove: (position: number) => Promise<void>;
   onNote: () => void;
   onRemove: () => void;
@@ -63,7 +64,7 @@ export function ListPoster(props: ListPosterProps) {
       {item.note && (
         <Button
           variant="ghost"
-          aria-label={t("listItem.noteButton", { film: listItemLabel(item), note: item.note })}
+          aria-label={t("listItem.noteButton", { title: listItemLabel(item), note: item.note })}
           onClick={onNote}
           className="-mx-1 h-auto min-h-11 items-start justify-start gap-1.25 whitespace-normal rounded-t-none border-t px-1 py-1.5 text-left font-normal text-muted-foreground md:-mx-1.5 md:min-h-0 md:gap-1.5 md:px-1.5 md:py-2"
         >
@@ -79,11 +80,11 @@ export function ListPoster(props: ListPosterProps) {
 
 type Arrow = "top" | "earlier" | "later";
 
-// Each arrow's name, which says which film it moves, and its tooltip.
+// Each arrow's name, which says which Media Item it moves, and its tooltip.
 const arrowLabels = {
-  top: ["listItem.moveFilmToTop", "listItem.moveToTop"],
-  earlier: ["listItem.moveFilmEarlier", "listItem.moveEarlier"],
-  later: ["listItem.moveFilmLater", "listItem.moveLater"],
+  top: ["listItem.moveMediaItemToTop", "listItem.moveToTop"],
+  earlier: ["listItem.moveMediaItemEarlier", "listItem.moveEarlier"],
+  later: ["listItem.moveMediaItemLater", "listItem.moveLater"],
 } as const;
 
 // The three arrows over a poster while the User reorders the List: Move to top in the top right
@@ -92,7 +93,7 @@ const arrowLabels = {
 // an arrow that reached an end goes off and drops it. So once the List shows the move, the arrow
 // gets the focus back, or if it went off, the arrow that moves the other way.
 function MoveArrows({ item, place, last, onMove }: ListPosterProps) {
-  const film = listItemLabel(item);
+  const itemLabel = listItemLabel(item);
   const first = place === 1;
   const buttons = useRef<Partial<Record<Arrow, HTMLButtonElement | null>>>({});
   const [refocus, setRefocus] = useState<Arrow | null>(null);
@@ -116,7 +117,7 @@ function MoveArrows({ item, place, last, onMove }: ListPosterProps) {
         }}
         variant="ghost"
         size="icon"
-        aria-label={t(label, { film })}
+        aria-label={t(label, { title: itemLabel })}
         title={t(title)}
         disabled={disabled}
         onClick={async (event) => {
@@ -142,10 +143,10 @@ function MoveArrows({ item, place, last, onMove }: ListPosterProps) {
   );
 }
 
-// The ⋯ over a poster's corner and its menu: a bottom sheet on a phone, headed by the film and its
-// place, and a dropdown from `md`.
+// The ⋯ over a poster's corner and its menu: a bottom sheet on a phone, headed by the Media Item
+// and its place, and a dropdown from `md`.
 function PosterMenu({ item, place, listName, onMove, onNote, onRemove }: ListPosterProps) {
-  const film = listItemLabel(item);
+  const itemLabel = listItemLabel(item);
   const [open, setOpen] = useState(false);
   const first = place === 1;
   const metadata = item.mediaItem.metadata;
@@ -160,8 +161,8 @@ function PosterMenu({ item, place, listName, onMove, onNote, onRemove }: ListPos
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          aria-label={t("listItem.more", { film })}
-          title={t("listItem.more", { film })}
+          aria-label={t("listItem.more", { title: itemLabel })}
+          title={t("listItem.more", { title: itemLabel })}
           className="size-11 items-start justify-end rounded-lg p-1.25 hover:bg-transparent md:p-1.5 dark:hover:bg-transparent"
         >
           <span className="flex size-7 items-center justify-center rounded-full bg-overlay text-overlay-foreground md:size-7.5">
