@@ -25,9 +25,9 @@ function Stat({
   );
 }
 
-// The three tiles that open a film's page once it has Log Entries: how often the User experienced
-// it, their Current Rating, and when they first did. A tile with nothing to say stays, so the row
-// always has three. Screen readers hear them as one section, "At a glance".
+// The three tiles that open a Media Item's page once it has Log Entries: how often the User
+// experienced it, their Current Rating, and when they first did. A tile with nothing to say stays,
+// so the row always has three. Screen readers hear them as one section, "At a glance".
 export function ItemHistoryStats({ history }: { history: ItemHistoryResponse }) {
   const { mediaItem, logEntries, currentRating } = history;
   const firstDate = firstLogDate(logEntries);

@@ -50,7 +50,7 @@ async function expectCurrentSectionWithin(nav: MainNav, ui: Ui, api: ApiClient) 
   await expect(nav.link("Saved")).toHaveAttribute("aria-current", "page");
   await expect(nav.currentLinks).toHaveCount(1);
 
-  await ui.filmPage.goto((await alien(api)).id);
+  await ui.mediaItemPage.goto((await alien(api)).id);
   await expect(nav.links).toHaveCount(sectionsOf(ui).length);
   await expect(nav.currentLinks).toHaveCount(0);
 }
@@ -238,13 +238,13 @@ test.describe("on a phone", () => {
     loggedInApi: api,
   }) => {
     const film = await alien(api);
-    const { searchPage, filmPage } = ui;
+    const { searchPage, mediaItemPage } = ui;
     await searchPage.goto();
     await searchPage.search("alien");
     await searchPage.searchResults.link("Alien (1979)").click();
-    await expect(page).toHaveURL(filmPage.path(film.id));
+    await expect(page).toHaveURL(mediaItemPage.path(film.id));
 
-    await filmPage.backLink.click();
+    await mediaItemPage.backLink.click();
 
     await expect(page).toHaveURL(searchPage.path("alien"));
     await expect(searchPage.searchBox).toHaveValue("alien");
@@ -260,12 +260,12 @@ test.describe("on a phone", () => {
     expect((await api.auth.login(registeredUser)).status()).toBe(200);
     const book = await manualBook(api, { title: "Доця", year: 2019 });
     expect((await api.auth.logout()).status()).toBe(204);
-    const { filmPage, loginPage, libraryPage } = ui;
-    await filmPage.goto(book.id);
+    const { mediaItemPage, loginPage, libraryPage } = ui;
+    await mediaItemPage.goto(book.id);
     await loginPage.logIn(registeredUser);
-    await expect(filmPage.heading).toContainText("Доця");
+    await expect(mediaItemPage.heading).toContainText("Доця");
 
-    await filmPage.backLink.click();
+    await mediaItemPage.backLink.click();
 
     await expect(page).toHaveURL(libraryPage.path("Reading list"));
   });
@@ -300,14 +300,14 @@ test.describe("from md", () => {
     loggedInApi: api,
   }) => {
     const film = await alien(api);
-    await ui.filmPage.goto(film.id);
-    await expect(ui.filmPage.heading).toBeVisible();
+    await ui.mediaItemPage.goto(film.id);
+    await expect(ui.mediaItemPage.heading).toBeVisible();
 
-    await expect(ui.filmPage.backLink).toBeHidden();
+    await expect(ui.mediaItemPage.backLink).toBeHidden();
 
     await page.setViewportSize({ width: 402, height: 874 });
 
-    await expect(ui.filmPage.backLink).toBeVisible();
+    await expect(ui.mediaItemPage.backLink).toBeVisible();
   });
 
   test("the account button shows the Display Name and opens the account menu", async ({

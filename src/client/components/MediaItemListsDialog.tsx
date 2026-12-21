@@ -32,11 +32,11 @@ import { type MessageId, t } from "../i18n/t";
 import { listsPathOf } from "../navigation/paths";
 import { listErrorMessage } from "./ListFormDialog";
 
-// A film or book to put on Lists: its label, its Media Type, how to get its Media Item, which for
-// a source's search result adds it to the catalog first, and who to tell which Lists hold it,
-// oldest first, as that changes.
+// What to put on Lists: its label, its Media Type, how to get its Media Item, which for a source's
+// search result adds it to the catalog first, and who to tell which Lists hold it, oldest first, as
+// that changes.
 // Kept in state by the opener, so it loads once per opening.
-export type ListsFilm = {
+export type ListsMediaItem = {
   label: string;
   mediaType: MediaType;
   mediaItem: () => Promise<MediaItem | null>;
@@ -45,28 +45,28 @@ export type ListsFilm = {
 
 // What the picker of a light Media Type says while the User has no Collection of it yet.
 const noneYet: Partial<Record<MediaType, MessageId>> = {
-  song: "filmLists.songsNone",
-  artist: "filmLists.artistsNone",
+  song: "mediaItemLists.songsNone",
+  artist: "mediaItemLists.artistsNone",
 };
 
-// Every one of the User's Lists with a checkbox, ticked where the film is already: ticking adds
-// the film at the end, unticking takes it off. A List unticked and ticked again before the dialog
-// closes gets the film back where it was, with its Note. The dialog is open while `film` is set.
+// Every one of the User's Lists with a checkbox, ticked where the Media Item is already: ticking
+// adds it at the end, unticking takes it off. A List unticked and ticked again before the dialog
+// closes gets it back where it was, with its Note. The dialog is open while `listing` is set.
 //
 // A song or an artist, which goes into Collections in one step, gets the picker drawn for a song
 // (`docs/mockups/songs/`): its Collections come last used first, as the Worker orders them, each
 // row toggling all of it, and New collection under them makes one in place, adds the song and puts
 // the new one first, ticked. With none yet, the form shows at once, saying so.
-export function FilmListsDialog({
-  film,
+export function MediaItemListsDialog({
+  listing,
   onClose,
 }: {
-  film: ListsFilm | null;
+  listing: ListsMediaItem | null;
   onClose: () => void;
 }) {
   return (
-    <Dialog open={film !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>{film && <FilmLists film={film} />}</DialogContent>
+    <Dialog open={listing !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>{listing && <MediaItemLists listing={listing} />}</DialogContent>
     </Dialog>
   );
 }
@@ -76,9 +76,9 @@ type ListsState =
   | { status: "loaded"; mediaItemId: number; lists: MediaItemList[] }
   | { status: "failed" };
 
-async function loadLists(film: ListsFilm): Promise<ListsState> {
+async function loadLists(listing: ListsMediaItem): Promise<ListsState> {
   try {
-    const mediaItem = await film.mediaItem();
+    const mediaItem = await listing.mediaItem();
     const held = mediaItem && (await api.fetchMediaItemLists(mediaItem.id));
     return mediaItem && held
       ? { status: "loaded", mediaItemId: mediaItem.id, lists: held.lists }
@@ -88,40 +88,40 @@ async function loadLists(film: ListsFilm): Promise<ListsState> {
   }
 }
 
-function FilmLists({ film }: { film: ListsFilm }) {
+function MediaItemLists({ listing }: { listing: ListsMediaItem }) {
   // Whether a Collection is made right here, as for a song.
-  const inPlace = isLight(film.mediaType);
+  const inPlace = isLight(listing.mediaType);
   const [state, setState] = useState<ListsState>({ status: "loading" });
   const [making, setMaking] = useState(false);
   // The state as of the last answer, which a change still saving when the dialog closes reads too.
   const latest = useRef(state);
   const [busy, setBusy] = useState<ReadonlySet<number>>(new Set());
   const [error, setError] = useState<api.AddToListError | null>(null);
-  // Where the film was in each List it was taken off since the dialog opened, by List id.
+  // Where the Media Item was in each List it was taken off since the dialog opened, by List id.
   const [removed, setRemoved] = useState<ReadonlyMap<number, RemovedListItem>>(new Map());
 
-  // Sets the state and tells the opener which Lists hold the film now.
+  // Sets the state and tells the opener which Lists hold the Media Item now.
   const show = useCallback(
     (next: ListsState) => {
       latest.current = next;
       setState(next);
       if (next.status !== "loaded") return;
-      film.onHeld?.(
+      listing.onHeld?.(
         next.lists.filter((list) => list.listItem !== null).map(({ id, name }) => ({ id, name })),
       );
     },
-    [film],
+    [listing],
   );
 
   useEffect(() => {
     let cancelled = false;
-    loadLists(film).then((loaded) => {
+    loadLists(listing).then((loaded) => {
       if (!cancelled) show(loaded);
     });
     return () => {
       cancelled = true;
     };
-  }, [film, show]);
+  }, [listing, show]);
 
   function setBusyOf(listId: number, isBusy: boolean) {
     setBusy((current) => {
@@ -159,7 +159,7 @@ function FilmLists({ film }: { film: ListsFilm }) {
         place(list.id, { id, position, note });
       } else if (outcome.error === "already_in_list") {
         // Added elsewhere since the dialog opened: show the List as it is now.
-        show(await loadLists(film));
+        show(await loadLists(listing));
       } else {
         setError(outcome.error);
       }
@@ -180,10 +180,12 @@ function FilmLists({ film }: { film: ListsFilm }) {
     const none = state.lists.length === 0;
     return (
       <NewListForm
-        film={film}
+        listing={listing}
         mediaItemId={state.mediaItemId}
-        heading={none ? t("filmLists.title", { film: film.label }) : t("filmLists.new")}
-        intro={none ? t(noneYet[film.mediaType] ?? "filmLists.songsNone") : null}
+        heading={
+          none ? t("mediaItemLists.title", { title: listing.label }) : t("mediaItemLists.new")
+        }
+        intro={none ? t(noneYet[listing.mediaType] ?? "mediaItemLists.songsNone") : null}
         onBack={none ? null : () => setMaking(false)}
         onMade={(list, listItem, failed) => {
           made(list, listItem);
@@ -196,22 +198,22 @@ function FilmLists({ film }: { film: ListsFilm }) {
   return (
     <div className="flex flex-col gap-5">
       <DialogHeader>
-        <DialogTitle>{t("filmLists.title", { film: film.label })}</DialogTitle>
-        <DialogDescription>{mediaWord(film.mediaType, "collectionTick")}</DialogDescription>
+        <DialogTitle>{t("mediaItemLists.title", { title: listing.label })}</DialogTitle>
+        <DialogDescription>{mediaWord(listing.mediaType, "collectionTick")}</DialogDescription>
       </DialogHeader>
       {state.status === "loading" && (
-        <p className="text-muted-foreground text-sm">{t("filmLists.loading")}</p>
+        <p className="text-muted-foreground text-sm">{t("mediaItemLists.loading")}</p>
       )}
       {state.status === "failed" && (
         <p role="alert" className="text-destructive text-sm">
-          {t("filmLists.unavailable")}
+          {t("mediaItemLists.unavailable")}
         </p>
       )}
       {state.status === "loaded" && state.lists.length === 0 && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          <span className="text-muted-foreground">{t("filmLists.empty")}</span>
+          <span className="text-muted-foreground">{t("mediaItemLists.empty")}</span>
           <Button variant="outline" size="sm" asChild>
-            <Link to={listsPathOf(film.mediaType)}>{t("filmLists.make")}</Link>
+            <Link to={listsPathOf(listing.mediaType)}>{t("mediaItemLists.make")}</Link>
           </Button>
         </div>
       )}
@@ -237,7 +239,7 @@ function FilmLists({ film }: { film: ListsFilm }) {
               className="min-h-12 justify-start gap-3 px-0 font-semibold text-base text-primary-strong has-[>svg]:px-0 hover:bg-transparent"
             >
               <Plus aria-hidden className="size-5" />
-              {t("filmLists.new")}
+              {t("mediaItemLists.new")}
             </Button>
           )}
         </div>
@@ -245,13 +247,13 @@ function FilmLists({ film }: { film: ListsFilm }) {
       {error && (
         <p role="alert" className="text-destructive text-sm">
           {error === "list_full"
-            ? mediaWord(film.mediaType, "collectionFull", { max: maxListItems })
+            ? mediaWord(listing.mediaType, "collectionFull", { max: maxListItems })
             : t("list.updateFailed")}
         </p>
       )}
       <DialogFooter>
         <DialogClose asChild>
-          <Button type="button">{t("filmLists.done")}</Button>
+          <Button type="button">{t("mediaItemLists.done")}</Button>
         </DialogClose>
       </DialogFooter>
     </div>
@@ -297,21 +299,21 @@ function ListCheckbox({
 // it.
 function refusalMessage(refused: api.ListRefusal): string {
   return refused.error === "list_name_taken"
-    ? t("filmLists.nameTaken", { mediaType: refused.takenBy })
+    ? t("mediaItemLists.nameTaken", { mediaType: refused.takenBy })
     : listErrorMessage(refused.error);
 }
 
 // The picker's own New collection: a name, and Create and add, which makes the List and adds the
 // Media Item to it. `onBack` leads back to the list of Lists, when there is one.
 function NewListForm({
-  film,
+  listing,
   mediaItemId,
   heading,
   intro,
   onBack,
   onMade,
 }: {
-  film: ListsFilm;
+  listing: ListsMediaItem;
   mediaItemId: number;
   heading: string;
   intro: string | null;
@@ -330,7 +332,7 @@ function NewListForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
     setSaving(true);
-    const created = await api.createList({ name: name.trim(), mediaType: film.mediaType });
+    const created = await api.createList({ name: name.trim(), mediaType: listing.mediaType });
     if (!created.ok) {
       setSaving(false);
       setRefused(created);
@@ -353,8 +355,8 @@ function NewListForm({
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={t("filmLists.back")}
-          title={t("filmLists.back")}
+          aria-label={t("mediaItemLists.back")}
+          title={t("mediaItemLists.back")}
           onClick={onBack}
           className="absolute top-3 left-3 opacity-70 hover:opacity-100"
         >
@@ -367,19 +369,19 @@ function NewListForm({
           <DialogDescription>{intro}</DialogDescription>
         ) : (
           <DialogDescription className="sr-only">
-            {mediaWord(film.mediaType, "collectionNew")}
+            {mediaWord(listing.mediaType, "collectionNew")}
           </DialogDescription>
         )}
       </DialogHeader>
       <div className="flex flex-col gap-2">
-        <Label htmlFor={ids.name}>{t("filmLists.name")}</Label>
+        <Label htmlFor={ids.name}>{t("mediaItemLists.name")}</Label>
         <Input
           id={ids.name}
           required
           autoFocus
           autoComplete="off"
           maxLength={maxListNameLength}
-          placeholder={mediaWord(film.mediaType, "collectionNamePlaceholder")}
+          placeholder={mediaWord(listing.mediaType, "collectionNamePlaceholder")}
           value={name}
           onChange={(event) => {
             setName(event.target.value);
@@ -397,7 +399,7 @@ function NewListForm({
       </div>
       <DialogFooter>
         <Button type="submit" disabled={saving}>
-          {t(saving ? "filmLists.creating" : "filmLists.create")}
+          {t(saving ? "mediaItemLists.creating" : "mediaItemLists.create")}
         </Button>
       </DialogFooter>
     </form>

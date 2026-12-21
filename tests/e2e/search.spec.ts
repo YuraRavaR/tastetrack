@@ -59,7 +59,7 @@ test("Search finds the User's own films first, In your Saved, and TMDB's without
   const { id: mediaItemId } = await alien(api);
   await expectBody(api.log.createLogEntry({ mediaItemId, rating: 5 }), 201);
   await expectBody(api.backlog.addBacklogItem({ mediaItemId }), 201);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto();
 
   await searchPage.search("alien");
@@ -73,7 +73,7 @@ test("Search finds the User's own films first, In your Saved, and TMDB's without
 
   // Its cover opens the film's page, and Back comes back to the same results.
   await saved.link.click();
-  await expect(page).toHaveURL(filmPage.path(mediaItemId));
+  await expect(page).toHaveURL(mediaItemPage.path(mediaItemId));
   await page.goBack();
   await expect(page).toHaveURL(searchPage.path("alien"));
   await expect(searchPage.searchBox).toHaveValue("alien");
@@ -225,14 +225,14 @@ test("a User opens a result's film page and goes Back to the same results", asyn
   loggedInApi: api,
 }) => {
   const film = await alien(api);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto();
   await searchPage.search("alien");
 
   await searchPage.searchResults.link("Alien (1979)").click();
 
-  await expect(page).toHaveURL(filmPage.path(film.id));
-  await expect(filmPage.heading).toContainText("Alien");
+  await expect(page).toHaveURL(mediaItemPage.path(film.id));
+  await expect(mediaItemPage.heading).toContainText("Alien");
 
   await page.goBack();
 
@@ -247,7 +247,7 @@ test("going Back from a film's page returns to where the User was in the results
   loggedInApi: api,
 }) => {
   await Promise.all([alien(api), aliens(api), amelie(api)]);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await page.setViewportSize({ width: 390, height: 420 });
   await searchPage.goto("a");
   const film = searchPage.searchResults.link(/^Amélie/);
@@ -257,7 +257,7 @@ test("going Back from a film's page returns to where the User was in the results
   expect(scrolled).toBeGreaterThan(0);
 
   await film.click();
-  await expect(page).toHaveURL(filmPage.anyPath);
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
   await page.goBack();
 
   await expect(film).toBeVisible();
@@ -270,7 +270,7 @@ test("a film not in the catalog opens its page from its title, and links there f
 }) => {
   test.skip(callsRealTmdb(), "Only the TMDB fake has a film no one has added");
   const film = newFilm();
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   const { searchResults } = searchPage;
   await searchPage.goto();
   await searchPage.search(film.query);
@@ -278,8 +278,8 @@ test("a film not in the catalog opens its page from its title, and links there f
 
   await searchResults.result(film.label).filmButton(film.label).click();
 
-  await expect(page).toHaveURL(filmPage.anyPath);
-  await expect(filmPage.heading).toContainText(`New film ${film.id}`);
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
+  await expect(mediaItemPage.heading).toContainText(`New film ${film.id}`);
 
   await page.goBack();
 
@@ -294,21 +294,21 @@ test("a result's poster opens its film's page, as its title does, in the catalog
   test.skip(callsRealTmdb(), "Only the TMDB fake has a film no one has added");
   const catalogued = await alien(api);
   const film = newFilm();
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   const { searchResults } = searchPage;
   await searchPage.goto("alien");
 
   await searchResults.result("Alien (1979)").clickPoster();
 
-  await expect(page).toHaveURL(filmPage.path(catalogued.id));
+  await expect(page).toHaveURL(mediaItemPage.path(catalogued.id));
 
   await searchPage.goto(film.query);
   await expect(searchResults.result(film.label).filmButton(film.label)).toBeVisible();
 
   await searchResults.result(film.label).clickPoster();
 
-  await expect(page).toHaveURL(filmPage.anyPath);
-  await expect(filmPage.heading).toContainText(`New film ${film.id}`);
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
+  await expect(mediaItemPage.heading).toContainText(`New film ${film.id}`);
 });
 
 test("a film that can't join the catalog stays on Search, which says so", async ({
@@ -397,7 +397,7 @@ test("a User marks a film watched, then logs a rewatch with a new Rating", async
   page,
   loggedInUi: ui,
 }) => {
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("alien");
   const result = searchPage.searchResults.result("Alien (1979)");
   const dialog = searchPage.logEntryDialog("Alien");
@@ -430,7 +430,7 @@ test("a User marks a film watched, then logs a rewatch with a new Rating", async
   await expect(result.itemHistoryLink("2.5 · 2 viewings")).toBeVisible();
   expect(searches).toBe(0);
   await result.itemHistoryLink("2.5 · 2 viewings").click();
-  await expect(page).toHaveURL(filmPage.anyPath);
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
 });
 
 test("a backdated rewatch leaves the row's Current Rating as it was", async ({
@@ -472,7 +472,7 @@ test("a result shows two of its Lists, then how many more, each linking to its L
   const { searchPage, listPage } = ui;
   await searchPage.goto("alien");
   const result = searchPage.searchResults.result("Alien (1979)");
-  const dialog = searchPage.filmListsDialog("Alien (1979)");
+  const dialog = searchPage.mediaItemListsDialog("Alien (1979)");
   await result.addToListButton.click();
   for (const name of ["First", "Second", "Third"]) {
     await dialog.checkbox(name).click();
@@ -498,7 +498,7 @@ test("a result's List chips follow Add to collection, without a new search", asy
   const { searchPage } = ui;
   await searchPage.goto("alien");
   const result = searchPage.searchResults.result("Alien (1979)");
-  const dialog = searchPage.filmListsDialog("Alien (1979)");
+  const dialog = searchPage.mediaItemListsDialog("Alien (1979)");
   const horror = dialog.checkbox("Horror");
   const chip = result.listChip("Horror");
   await expect(result.listsIcon).toHaveCount(0);
@@ -532,7 +532,7 @@ test("a result's List chips follow a change still saving when the dialog closes"
   });
 
   await result.addToListButton.click();
-  const dialog = searchPage.filmListsDialog("Alien (1979)");
+  const dialog = searchPage.mediaItemListsDialog("Alien (1979)");
   await dialog.checkbox("Horror").click();
   await dialog.done();
 

@@ -162,7 +162,7 @@ test("someone logs in from a Share Link and comes back to it, where posters open
   expect(added.status()).toBe(201);
   const { shareLink } = await expectBody(owner.lists.createShareLink(list.id), 201);
 
-  const { sharedPage, loginPage, filmPage } = ui;
+  const { sharedPage, loginPage, mediaItemPage } = ui;
   await sharedPage.goto(shareLink.token);
   await sharedPage.header.logInLink.click();
   await expect(page).toHaveURL(loginPage.path());
@@ -189,7 +189,7 @@ test("someone logs in from a Share Link and comes back to it, where posters open
 
   // Logged in, a poster opens its film's page.
   await sharedPage.film("Space horror", "Alien").links.click();
-  await expect(page).toHaveURL(filmPage.path(alienItem.id));
+  await expect(page).toHaveURL(mediaItemPage.path(alienItem.id));
 });
 
 // A long Note, past three lines on a phone.

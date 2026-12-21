@@ -34,10 +34,10 @@ for (const [device, viewport] of [
       ui,
     }) => {
       const { id } = await alien(api);
-      const { filmPage } = ui;
-      const { about } = filmPage;
+      const { mediaItemPage } = ui;
+      const { about } = mediaItemPage;
 
-      await filmPage.goto(id);
+      await mediaItemPage.goto(id);
 
       await expect(about.text("In space no one can hear you scream.")).toBeVisible();
       await expect(about.text(alienOverview)).toBeVisible();
@@ -54,9 +54,9 @@ for (const [device, viewport] of [
       ui,
     }) => {
       const { id } = await alien(api);
-      const { filmPage } = ui;
-      const { about } = filmPage;
-      await filmPage.goto(id);
+      const { mediaItemPage } = ui;
+      const { about } = mediaItemPage;
+      await mediaItemPage.goto(id);
       const overview = about.text(alienOverview);
 
       await expect(about.moreButton).toBeVisible();
@@ -73,13 +73,13 @@ for (const [device, viewport] of [
     test("a short overview shows whole, with no More", async ({ loggedInApi: api, ui }) => {
       test.skip(callsRealTmdb(), "Only the TMDB fake has a film with an overview this short");
       const { id } = await noPosterFilm(api);
-      const { filmPage } = ui;
+      const { mediaItemPage } = ui;
 
-      await filmPage.goto(id);
+      await mediaItemPage.goto(id);
 
-      await expect(filmPage.about.text("A film with no poster.")).toBeVisible();
-      await expect(filmPage.about.moreButton).toHaveCount(0);
-      await expect(filmPage.about.lessButton).toHaveCount(0);
+      await expect(mediaItemPage.about.text("A film with no poster.")).toBeVisible();
+      await expect(mediaItemPage.about.moreButton).toHaveCount(0);
+      await expect(mediaItemPage.about.lessButton).toHaveCount(0);
     });
   });
 }
@@ -89,9 +89,9 @@ test("Українською swaps the tagline and the overview, and In English 
   ui,
 }) => {
   const { id } = await alien(api);
-  const { filmPage } = ui;
-  const { about } = filmPage;
-  await filmPage.goto(id);
+  const { mediaItemPage } = ui;
+  const { about } = mediaItemPage;
+  await mediaItemPage.goto(id);
 
   await about.ukrainianButton.click();
 
@@ -109,41 +109,41 @@ test("Українською swaps the tagline and the overview, and In English 
 
 test("a film with no Ukrainian overview has no Українською", async ({ loggedInApi: api, ui }) => {
   const { id } = await tampopo(api);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(id);
+  await mediaItemPage.goto(id);
 
-  await expect(filmPage.about.text("The first Japanese Noodle Western.")).toBeVisible();
-  await expect(filmPage.about.ukrainianButton).toHaveCount(0);
+  await expect(mediaItemPage.about.text("The first Japanese Noodle Western.")).toBeVisible();
+  await expect(mediaItemPage.about.ukrainianButton).toHaveCount(0);
 });
 
 test("a film directed by two names them as Directors", async ({ loggedInApi: api, ui }) => {
   const { id } = await noCountryForOldMen(api);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(id);
+  await mediaItemPage.goto(id);
 
-  await expect(filmPage.about.creditLabels).toHaveText(["Directors", "Cast"]);
-  await expect(filmPage.about.creditNames.first()).toHaveText("Joel Coen, Ethan Coen");
+  await expect(mediaItemPage.about.creditLabels).toHaveText(["Directors", "Cast"]);
+  await expect(mediaItemPage.about.creditNames.first()).toHaveText("Joel Coen, Ethan Coen");
 });
 
 test("a Manual Media Item shows no About block", async ({ loggedInApi: api, ui }) => {
   const { id } = await manualFilm(api, { title: "Olena's wedding" });
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(id);
+  await mediaItemPage.goto(id);
 
-  await expect(filmPage.heading).toBeVisible();
-  await expect(filmPage.about.root).toHaveCount(0);
+  await expect(mediaItemPage.heading).toBeVisible();
+  await expect(mediaItemPage.about.root).toHaveCount(0);
 });
 
 test("a film TMDB knows nothing about shows no About block", async ({ loggedInApi: api, ui }) => {
   test.skip(callsRealTmdb(), "Only the TMDB fake has a film it knows nothing about");
   const { id } = await film(api, "tmdb fake nothing known", "999000003");
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(id);
+  await mediaItemPage.goto(id);
 
-  await expect(filmPage.heading).toBeVisible();
-  await expect(filmPage.about.root).toHaveCount(0);
+  await expect(mediaItemPage.heading).toBeVisible();
+  await expect(mediaItemPage.about.root).toHaveCount(0);
 });

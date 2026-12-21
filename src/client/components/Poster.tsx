@@ -58,8 +58,9 @@ const sizeClasses: Record<CoverShape, Record<PosterSize, string>> = {
   },
 };
 
-// The small sizes, in dialogs and search results, take the small image. The rest, the film page's
-// banner among them, are drawn some 80 to 220 CSS pixels wide, which would blur the small one.
+// The small sizes, in dialogs and search results, take the small image. The rest, the Media Item
+// page's banner among them, are drawn some 80 to 220 CSS pixels wide, which would blur the small
+// one.
 const imageSizes: Record<PosterSize, CoverImageSize> = {
   dialog: "small",
   thumbnail: "small",
@@ -211,9 +212,10 @@ const typesets: Record<CoverShape, Record<PosterSize, Typeset>> = {
 
 // A Media Item's cover, a film's poster or a book's cover, or a placeholder when it has none. A
 // film's is an icon: only the grid and large sizes have room for its caption too, the large one
-// (the film page's) only from `sm`, and `showCaption={false}` leaves it out, as under controls
-// laid over the poster. A book's, a game's or an album's is a cover set in type: its title at the
-// top and its first author, its developer or its artist credit at the foot, inside a thin frame.
+// (the Media Item page's) only from `sm`, and `showCaption={false}` leaves it out, as under
+// controls laid over the poster. A book's, a game's or an album's is a cover set in type: its title
+// at the top and its first author, its developer or its artist credit at the foot, inside a thin
+// frame.
 // A song's is a quiet note on muted, with no caption, and an artist's their initials, in the same
 // quiet way. An album's, a song's or an artist's image that doesn't load counts as none, since its
 // cover or photo is linked whether or not the Cover Art Archive or Commons has one (ADR-0013).

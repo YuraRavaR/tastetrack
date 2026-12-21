@@ -11,7 +11,7 @@ import type { Ui } from "../support/ui/Ui";
 test("a User marks a search result Watched, rates it and finds the viewing on the film's page", async ({
   loggedInUi: ui,
 }) => {
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto();
   await searchPage.search("alien");
   const alien = searchPage.searchResults.result("Alien (1979)");
@@ -24,10 +24,10 @@ test("a User marks a search result Watched, rates it and finds the viewing on th
 
   await expect(dialog.root).toBeHidden();
   await alien.itemHistoryLink("4.5 · 1 viewing").click();
-  await expect(filmPage.heading).toHaveText(/^Alien \(1979\)/);
-  await expect(filmPage.heading).toContainText("Чужий");
-  await expect(filmPage.historyRows).toHaveCount(1);
-  const viewing = filmPage.historyRow(0);
+  await expect(mediaItemPage.heading).toHaveText(/^Alien \(1979\)/);
+  await expect(mediaItemPage.heading).toContainText("Чужий");
+  await expect(mediaItemPage.historyRows).toHaveCount(1);
+  const viewing = mediaItemPage.historyRow(0);
   await expect(viewing.ratingStars("4.5 stars")).toBeVisible();
   await expect(viewing.text("Still terrifying.")).toBeVisible();
 });
@@ -43,13 +43,13 @@ async function openWatchedDialog(page: Page, { searchPage }: Ui) {
 
 // Saves the dialog with a Rating of 3, and opens the film's page, where the new entry is the only
 // one in Viewings.
-async function saveRatedEntry({ searchPage, filmPage }: Ui, dialog: LogEntryDialog) {
+async function saveRatedEntry({ searchPage, mediaItemPage }: Ui, dialog: LogEntryDialog) {
   await dialog.rate("3 stars");
   await dialog.save();
   await expect(dialog.root).toBeHidden();
   await searchPage.searchResults.result("Alien (1979)").itemHistoryLink("3 · 1 viewing").click();
-  await expect(filmPage.historyRows).toHaveCount(1);
-  return filmPage.historyRow(0);
+  await expect(mediaItemPage.historyRows).toHaveCount(1);
+  return mediaItemPage.historyRow(0);
 }
 
 test("a new Log Entry is dated today unless the User says otherwise", async ({
@@ -161,10 +161,10 @@ async function logAlien(api: ApiClient, entries: Omit<NewLogEntryRequest, "media
 }
 
 // Opens the Item History of the film logAlien logged, from its poster in Watched.
-async function openAlienFromWatched({ libraryPage, filmPage }: Ui) {
+async function openAlienFromWatched({ libraryPage, mediaItemPage }: Ui) {
   await libraryPage.goto("Watched");
   await libraryPage.poster("Watched", "Alien").link.click();
-  await expect(filmPage.heading).toHaveText(/^Alien \(1979\)/);
+  await expect(mediaItemPage.heading).toHaveText(/^Alien \(1979\)/);
 }
 
 test("a User opens a film's Item History from Watched, edits an entry and deletes entries", {
@@ -175,15 +175,15 @@ test("a User opens a film's Item History from Watched, edits an entry and delete
     { rating: 4.5, date: "2026-10-01" },
   ]);
   await openAlienFromWatched(ui);
-  const { filmPage } = ui;
-  const { stats, historyRows: viewings, deleteEntryDialog: confirm } = filmPage;
+  const { mediaItemPage } = ui;
+  const { stats, historyRows: viewings, deleteEntryDialog: confirm } = mediaItemPage;
 
   await expect(stats).toHaveText(["2 times", "4.5", "Sep 15, 2001"]);
   await expect(viewings.first()).toContainText("Oct 1, 2026");
 
   // Moving the 2001 entry after the other makes it newest, and its Rating current.
-  await filmPage.chooseEntryAction("Sep 15, 2001", "Edit");
-  const editing = filmPage.logEntryDialog("Edit your entry for Alien");
+  await mediaItemPage.chooseEntryAction("Sep 15, 2001", "Edit");
+  const editing = mediaItemPage.logEntryDialog("Edit your entry for Alien");
   await expect(editing.ratingRadio("3 stars")).toBeChecked();
   await expect(editing.reviewInput).toHaveValue("First time.");
   await editing.dateInput.fill("2026-10-02");
@@ -194,20 +194,20 @@ test("a User opens a film's Item History from Watched, edits an entry and delete
   await expect(stats).toHaveText(["2 times", "3", "Oct 1, 2026"]);
 
   // Deleting asks first, and cancelling keeps the entry.
-  await filmPage.chooseEntryAction("Oct 2, 2026", "Delete");
+  await mediaItemPage.chooseEntryAction("Oct 2, 2026", "Delete");
   await confirm.cancel();
   await expect(confirm.root).toBeHidden();
   await expect(viewings).toHaveCount(2);
-  await filmPage.chooseEntryAction("Oct 2, 2026", "Delete");
+  await mediaItemPage.chooseEntryAction("Oct 2, 2026", "Delete");
   await confirm.confirm("Delete");
   await expect(confirm.root).toBeHidden();
   await expect(viewings).toHaveCount(1);
   await expect(stats).toHaveText(["Once", "4.5", "Oct 1, 2026"]);
 
   // Deleting the only entry leaves the film not watched, with no tiles.
-  await filmPage.chooseEntryAction("Oct 1, 2026", "Delete");
+  await mediaItemPage.chooseEntryAction("Oct 1, 2026", "Delete");
   await confirm.confirm("Delete");
-  await expect(filmPage.emptyHistoryMessage).toBeVisible();
+  await expect(mediaItemPage.emptyHistoryMessage).toBeVisible();
   await expect(viewings).toHaveCount(0);
   await expect(stats).toHaveCount(0);
 });
@@ -218,12 +218,12 @@ test("the tiles name a film watched once, and a dash stands in for a date none h
 }) => {
   await logAlien(api, [{ rating: 3.5 }]);
   await openAlienFromWatched(ui);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await expect(filmPage.statNames).toHaveText(["Watched", "Your rating", "First watched"]);
-  await expect(filmPage.stats).toHaveText(["Once", "3.5", "–"]);
-  await expect(filmPage.statImage("3.5 stars")).toBeVisible();
-  await expect(filmPage.statImage("No date")).toBeVisible();
+  await expect(mediaItemPage.statNames).toHaveText(["Watched", "Your rating", "First watched"]);
+  await expect(mediaItemPage.stats).toHaveText(["Once", "3.5", "–"]);
+  await expect(mediaItemPage.statImage("3.5 stars")).toBeVisible();
+  await expect(mediaItemPage.statImage("No date")).toBeVisible();
 });
 
 test("Viewings lists the newest first, with undated entries at the bottom", async ({
@@ -236,21 +236,21 @@ test("Viewings lists the newest first, with undated entries at the bottom", asyn
     { rating: 4, date: "2026-10-11", revisit: true },
   ]);
   await openAlienFromWatched(ui);
-  const { filmPage } = ui;
-  const { historyRows: viewings } = filmPage;
+  const { mediaItemPage } = ui;
+  const { historyRows: viewings } = mediaItemPage;
 
-  await expect(filmPage.historyHeading).toBeVisible();
+  await expect(mediaItemPage.historyHeading).toBeVisible();
   await expect(viewings).toHaveCount(3);
   await expect(viewings.nth(0)).toContainText("Oct 11, 2026");
-  await expect(filmPage.historyRow(0).revisitBadge).toBeVisible();
+  await expect(mediaItemPage.historyRow(0).revisitBadge).toBeVisible();
   await expect(viewings.nth(1)).toContainText("Mar 2, 2019");
-  await expect(filmPage.historyRow(1).ratingStars("2 stars")).toBeVisible();
-  await expect(filmPage.historyRow(1).text("Too slow for me.")).toBeVisible();
+  await expect(mediaItemPage.historyRow(1).ratingStars("2 stars")).toBeVisible();
+  await expect(mediaItemPage.historyRow(1).text("Too slow for me.")).toBeVisible();
   await expect(viewings.nth(2)).toContainText("No date");
-  await expect(filmPage.historyRow(2).actionsButton("No date")).toBeVisible();
+  await expect(mediaItemPage.historyRow(2).actionsButton("No date")).toBeVisible();
 
   // The display order changes nothing else: the Current Rating is still the last in Log Order.
-  await expect(filmPage.stats).toHaveText(["3 times", "4", "Mar 2, 2019"]);
+  await expect(mediaItemPage.stats).toHaveText(["3 times", "4", "Mar 2, 2019"]);
 });
 
 test('the "⋯" menu holds Edit, a separator and Delete, and the page works after it', async ({
@@ -259,26 +259,26 @@ test('the "⋯" menu holds Edit, a separator and Delete, and the page works afte
 }) => {
   await logAlien(api, [{ rating: 3, date: "2001-09-15" }]);
   await openAlienFromWatched(ui);
-  const { filmPage } = ui;
-  const menu = filmPage.entryActionsMenu;
+  const { mediaItemPage } = ui;
+  const menu = mediaItemPage.entryActionsMenu;
 
-  await filmPage.entryActionsButton("Sep 15, 2001").click();
+  await mediaItemPage.entryActionsButton("Sep 15, 2001").click();
   await expect(menu.items).toHaveText(["Edit", "Delete"]);
   await expect(menu.separator).toBeVisible();
 
   // A dialog opened from the menu hands the page back when it closes.
   await menu.item("Edit").click();
-  const editing = filmPage.logEntryDialog("Edit your entry for Alien");
+  const editing = mediaItemPage.logEntryDialog("Edit your entry for Alien");
   await editing.cancelButton.click();
   await expect(editing.root).toBeHidden();
-  await filmPage.addToListButton.click();
-  await expect(filmPage.filmListsDialog("Alien (1979)").root).toBeVisible();
+  await mediaItemPage.addToListButton.click();
+  await expect(mediaItemPage.mediaItemListsDialog("Alien (1979)").root).toBeVisible();
 });
 
 test("Rewatch is on when the film is already in the Log, and can be turned off", async ({
   loggedInUi: ui,
 }) => {
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto();
   await searchPage.search("alien");
   const alien = searchPage.searchResults.result("Alien (1979)");
@@ -299,9 +299,9 @@ test("Rewatch is on when the film is already in the Log, and can be turned off",
   await expect(dialog.root).toBeHidden();
 
   await alien.itemHistoryLink("5 · 2 viewings").click();
-  await expect(filmPage.historyRows).toHaveCount(2);
-  await expect(filmPage.historyRow(0).revisitBadge).toHaveCount(0);
-  await expect(filmPage.historyRow(1).revisitBadge).toHaveCount(0);
+  await expect(mediaItemPage.historyRows).toHaveCount(2);
+  await expect(mediaItemPage.historyRow(0).revisitBadge).toHaveCount(0);
+  await expect(mediaItemPage.historyRow(1).revisitBadge).toHaveCount(0);
 });
 
 test("editing opens on the chip that matches the entry's date", async ({
@@ -316,9 +316,9 @@ test("editing opens on the chip that matches the entry's date", async ({
     { rating: 3 },
     { rating: 4, date: "2001-09-15" },
   ]);
-  const { filmPage } = ui;
-  await filmPage.goto(id);
-  const editing = filmPage.logEntryDialog("Edit your entry for Alien");
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(id);
+  const editing = mediaItemPage.logEntryDialog("Edit your entry for Alien");
 
   for (const [row, chip] of [
     ["Mar 15, 2026", "Today"],
@@ -326,7 +326,7 @@ test("editing opens on the chip that matches the entry's date", async ({
     ["No date", "No date"],
     ["Sep 15, 2001", "Other date"],
   ] as const) {
-    await filmPage.chooseEntryAction(row, "Edit");
+    await mediaItemPage.chooseEntryAction(row, "Edit");
     await expect(editing.dateChip(chip)).toHaveAttribute("aria-pressed", "true");
     await expect(editing.pressedDateChips).toHaveCount(1);
     if (chip === "Other date") {
@@ -345,19 +345,19 @@ test("Delete in the edit dialog asks first, then removes the entry", async ({
     { rating: 3, date: "2001-09-15" },
     { rating: 4, date: "2019-03-02" },
   ]);
-  const { filmPage } = ui;
-  const confirm = filmPage.deleteEntryDialog;
-  await filmPage.goto(id);
+  const { mediaItemPage } = ui;
+  const confirm = mediaItemPage.deleteEntryDialog;
+  await mediaItemPage.goto(id);
 
-  await filmPage.chooseEntryAction("Sep 15, 2001", "Edit");
-  const editing = filmPage.logEntryDialog("Edit your entry for Alien");
+  await mediaItemPage.chooseEntryAction("Sep 15, 2001", "Edit");
+  const editing = mediaItemPage.logEntryDialog("Edit your entry for Alien");
   await editing.deleteButton.click();
   await expect(editing.root).toBeHidden();
   await confirm.confirm("Delete");
 
   await expect(confirm.root).toBeHidden();
-  await expect(filmPage.entryActionsButton("Sep 15, 2001")).toHaveCount(0);
+  await expect(mediaItemPage.entryActionsButton("Sep 15, 2001")).toHaveCount(0);
   // The page is usable again once both dialogs have closed.
-  await filmPage.entryActionsButton("Mar 2, 2019").click();
-  await expect(filmPage.entryActionsMenu.item("Edit")).toBeVisible();
+  await mediaItemPage.entryActionsButton("Mar 2, 2019").click();
+  await expect(mediaItemPage.entryActionsMenu.item("Edit")).toBeVisible();
 });

@@ -44,7 +44,7 @@ const newEntry = (mediaType: MediaType, inLog: boolean): FormValues => ({
   revisit: inLog && startsAsRevisit(mediaType),
 });
 
-// What the form warns of when saving takes the film off the Backlog.
+// What the form warns of when saving takes the Media Item off the Backlog.
 function backlogHint(mediaType: MediaType, inBacklog: boolean): string | null {
   return inBacklog
     ? t("logEntry.backlogHint", { backlogName: mediaWord(mediaType, "backlog") })
@@ -71,7 +71,8 @@ function useLastLogEntry(mediaItemId: number | null): LogEntry | null {
   return last;
 }
 
-// The Rating and date of the User's last Log Entry for the film, beside the new Rating's legend.
+// The Rating and date of the User's last Log Entry for the Media Item, beside the new Rating's
+// legend.
 function LastTime({ entry }: { entry: LogEntry }) {
   return (
     <span className="flex items-center gap-1 font-normal text-muted-foreground text-xs">
@@ -86,11 +87,11 @@ function LastTime({ entry }: { entry: LogEntry }) {
   );
 }
 
-// Marks a film search found Experienced: asks for a Rating, and optionally a date, a Review and
+// Marks what search found Experienced: asks for a Rating, and optionally a date, a Review and
 // whether it is a Revisit, then adds a source's result to the catalog and records the Log Entry,
-// which takes the film off the Backlog. `found` is the film to log; the dialog is open while it is
-// set. For a film in the Log, with its Media Item as `mediaItemId`, Revisit starts on (off for a
-// series) and the form says what the User gave it last time.
+// which takes the Media Item off the Backlog. `found` is the result to log; the dialog is open
+// while it is set. For one in the Log, with its Media Item as `mediaItemId`, Revisit starts on (off
+// for a series) and the form says what the User gave it last time.
 export function LogEntryDialog({
   found,
   mediaItemId,
@@ -135,8 +136,8 @@ export function LogEntryDialog({
   );
 }
 
-// Marks a film Experienced from its page, as LogEntryDialog does from search, for a Media Item that
-// is already in the catalog. The dialog is open while `open` is set. While `finishing`, the entry
+// Marks a Media Item Experienced from its page, as LogEntryDialog does from search, for one that is
+// already in the catalog. The dialog is open while `open` is set. While `finishing`, the entry
 // finishes the Media Item In Progress.
 export function MediaItemLogEntryDialog({
   mediaItem,
@@ -202,7 +203,9 @@ export function EditLogEntryDialog({
             subject={entry.mediaItem}
             mediaType={entry.mediaItem.mediaType}
             title={t("logEntry.editTitle", {
-              film: metadata ? filmName(metadata) : mediaWord(entry.mediaItem.mediaType, "unknown"),
+              title: metadata
+                ? filmName(metadata)
+                : mediaWord(entry.mediaItem.mediaType, "unknown"),
             })}
             yearAndRuntime={mediaItemYearAndRuntime(entry.mediaItem)}
             initial={{
@@ -264,7 +267,7 @@ function LogEntryForm<Saved>({
   title: string;
   yearAndRuntime: string | null;
   initial: FormValues;
-  // The film's Media Item, when this is another Log Entry for a film in the Log.
+  // The Media Item, when this is another Log Entry for one in the Log.
   loggedMediaItemId?: number | null;
   hint?: string | null;
   save: (fields: LogEntryFields) => Promise<api.SaveLogEntryResult<Saved>>;

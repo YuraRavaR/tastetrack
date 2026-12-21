@@ -43,20 +43,20 @@ async function fillReadingList(api: ApiClient) {
 test("a User searches for a book, adds it to the Reading list from its page, finds it in Saved and takes it off", {
   tag: "@smoke",
 }, async ({ page, loggedInUi: ui }) => {
-  const { searchPage, filmPage, savedPage, libraryPage } = ui;
+  const { searchPage, mediaItemPage, savedPage, libraryPage } = ui;
   await searchPage.goto(undefined, "book");
   await searchPage.search("Тигролови");
   await searchPage.openLibraryResults.result("Тигролови").clickPoster();
-  await expect(filmPage.heading).toContainText("Тигролови");
+  await expect(mediaItemPage.heading).toContainText("Тигролови");
 
-  await filmPage.wantToReadButton.click();
+  await mediaItemPage.wantToReadButton.click();
 
-  await expect(filmPage.onReadingListButton).toBeVisible();
-  await expect(filmPage.toast.message("on your Reading list.")).toBeVisible();
-  await expect(filmPage.main).not.toContainText(filmWording);
+  await expect(mediaItemPage.onReadingListButton).toBeVisible();
+  await expect(mediaItemPage.toast.message("on your Reading list.")).toBeVisible();
+  await expect(mediaItemPage.main).not.toContainText(filmWording);
   const bookPath = new URL(page.url()).pathname;
 
-  await filmPage.mainNav.link("Saved").click();
+  await mediaItemPage.mainNav.link("Saved").click();
   const books = savedPage.tile("Books");
   await expect(books.link).toHaveAccessibleDescription("1 to read · 0 read");
   await expect(savedPage.tile("Films").root).toContainText("Nothing saved yet.");
@@ -69,11 +69,11 @@ test("a User searches for a book, adds it to the Reading list from its page, fin
   // The cover opens the book's page, where the bookmark takes it off again.
   await libraryPage.poster("Reading list", "Тигролови").link.click();
   await expect(page).toHaveURL(bookPath);
-  await filmPage.onReadingListButton.click();
-  await expect(filmPage.wantToReadButton).toBeVisible();
-  await expect(filmPage.toast.message("off your Reading list.")).toBeVisible();
+  await mediaItemPage.onReadingListButton.click();
+  await expect(mediaItemPage.wantToReadButton).toBeVisible();
+  await expect(mediaItemPage.toast.message("off your Reading list.")).toBeVisible();
 
-  await filmPage.mainNav.link("Saved").click();
+  await mediaItemPage.mainNav.link("Saved").click();
   await expect(books.root).toContainText("Nothing saved yet.");
   await books.link.click();
   await expect(libraryPage.text("Nothing on your Reading list yet.")).toBeVisible();
@@ -106,9 +106,9 @@ test("the bookmark in Search puts a book on the Reading list and takes it off ag
   await searchPage.search("Тигролови");
   await expect(saved.root).toBeVisible();
   await saved.link.click();
-  await ui.filmPage.onReadingListButton.click();
+  await ui.mediaItemPage.onReadingListButton.click();
   await expect(
-    ui.filmPage.toast.message("Took Тигролови (1946) off your Reading list."),
+    ui.mediaItemPage.toast.message("Took Тигролови (1946) off your Reading list."),
   ).toBeVisible();
   await libraryPage.goto("Reading list");
   await expect(libraryPage.text("Nothing on your Reading list yet.")).toBeVisible();
@@ -180,7 +180,7 @@ test("the Books page shows the Reading list as covers with their authors, the la
   loggedInUi: ui,
 }) => {
   const { tyhrolovyItem, kafkaItem } = await fillReadingList(api);
-  const { libraryPage, filmPage } = ui;
+  const { libraryPage, mediaItemPage } = ui;
 
   await libraryPage.goto("Reading list");
 
@@ -205,8 +205,8 @@ test("the Books page shows the Reading list as covers with their authors, the la
   await expect(libraryPage.main).not.toContainText(filmWording);
 
   await libraryPage.poster("Reading list", "Тигролови").link.click();
-  await expect(page).toHaveURL(filmPage.path(tyhrolovyItem.id));
-  await expect(filmPage.onReadingListButton).toBeVisible();
+  await expect(page).toHaveURL(mediaItemPage.path(tyhrolovyItem.id));
+  await expect(mediaItemPage.onReadingListButton).toBeVisible();
 });
 
 test("the Reading list sorts by Date added, Title or First published, and filters by Decade alone", async ({

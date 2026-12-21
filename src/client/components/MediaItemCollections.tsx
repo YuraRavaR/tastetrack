@@ -10,8 +10,8 @@ import { can } from "../catalog/media-types";
 import { mediaWord } from "../i18n/media-words";
 import { t } from "../i18n/t";
 import { favouritesPath, listPath } from "../navigation/paths";
-import { FilmListsDialog, type ListsFilm } from "./FilmListsDialog";
 import { LikeButton, type LikeError, LikeErrorLine } from "./LikeButton";
+import { type ListsMediaItem, MediaItemListsDialog } from "./MediaItemListsDialog";
 import { Poster } from "./Poster";
 
 type HoldingState =
@@ -34,7 +34,7 @@ export function MediaItemCollections({ mediaItem }: { mediaItem: MediaItem }) {
   const centred = mediaType === "song";
   const label = mediaItemLabel(mediaItem);
   const [state, setState] = useState<HoldingState>({ status: "loading" });
-  const [listing, setListing] = useState<ListsFilm | null>(null);
+  const [listing, setListing] = useState<ListsMediaItem | null>(null);
   const likeable = can(mediaType, "like");
   const likeErrorId = useId();
   const [liking, setLiking] = useState(false);
@@ -77,7 +77,7 @@ export function MediaItemCollections({ mediaItem }: { mediaItem: MediaItem }) {
       onClick={() => setListing({ label, mediaType, mediaItem: async () => mediaItem })}
     >
       <ListPlus aria-hidden />
-      {t("filmLists.open")}
+      {t("mediaItemLists.open")}
     </Button>
   );
 
@@ -112,7 +112,7 @@ export function MediaItemCollections({ mediaItem }: { mediaItem: MediaItem }) {
         </h2>
         {state.status === "failed" && (
           <p role="alert" className="text-destructive text-sm">
-            {t("filmLists.unavailable")}
+            {t("mediaItemLists.unavailable")}
           </p>
         )}
         {state.status === "loaded" &&
@@ -173,8 +173,8 @@ export function MediaItemCollections({ mediaItem }: { mediaItem: MediaItem }) {
             </p>
           ))}
       </section>
-      <FilmListsDialog
-        film={listing}
+      <MediaItemListsDialog
+        listing={listing}
         onClose={() => {
           setListing(null);
           void load();

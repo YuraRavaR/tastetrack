@@ -2,7 +2,7 @@ import { useId } from "react";
 import { Label } from "@/components/ui/label";
 import { searchMediaTypes } from "../catalog/media-types";
 import { useSearchMediaType, useSearchQuery } from "../catalog/use-search-query";
-import { FilmSearch } from "../components/FilmSearch";
+import { CatalogSearch } from "../components/CatalogSearch";
 import { MediaTypeChips } from "../components/MediaTypeChips";
 import { SearchField } from "../components/SearchField";
 import { mediaWord } from "../i18n/media-words";
@@ -37,7 +37,7 @@ export function SearchPage() {
         />
         <MediaTypeChips choices={searchMediaTypes} current={mediaType} onChoose={setMediaType} />
       </div>
-      <FilmSearch key={mediaType} mediaType={mediaType} />
+      <CatalogSearch key={mediaType} mediaType={mediaType} />
     </section>
   );
 }

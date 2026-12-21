@@ -29,8 +29,8 @@ export function foundIn(
   ];
 }
 
-// The film as a Manual Media Item the User just made: in neither their Log, their Backlog nor their
-// Lists.
+// A Manual Media Item the User just made, as a result: in neither their Log, their Backlog nor
+// their Lists.
 export function foundManual(mediaItem: MediaItem): Found {
   return {
     kind: "manual",
@@ -44,7 +44,7 @@ export function foundManual(mediaItem: MediaItem): Found {
   };
 }
 
-// A key that names the same film whether it is a search result or a Media Item already made.
+// A key that names the same work whether it is a search result or a Media Item already made.
 export function mediaItemKey(mediaItem: MediaItem): string {
   const reference = mediaItem.externalReference;
   return reference ? `${reference.source}:${reference.id}` : `manual:${mediaItem.id}`;
@@ -59,7 +59,7 @@ export function foundMediaType(found: Found): MediaType {
   return found.kind === "manual" ? found.mediaItem.mediaType : found.externalReference.mediaType;
 }
 
-// The film's Media Item's id, null for a source's result not in the catalog yet.
+// The result's Media Item's id, null for a source's result not in the catalog yet.
 export function foundMediaItemId(found: Found): number | null {
   return found.kind === "manual" ? found.mediaItem.id : found.mediaItemId;
 }
@@ -174,7 +174,7 @@ export function foundRowTitle(found: Found): string {
   return namedWithoutYear[foundMediaType(found)] ? foundName(found) : foundLabel(found);
 }
 
-// The film's Media Item, adding a source's result to the catalog first; null when that fails.
+// The result's Media Item, adding a source's result to the catalog first; null when that fails.
 export async function mediaItemOf(found: Found): Promise<MediaItem | null> {
   return found.kind === "manual" ? found.mediaItem : api.addToCatalog(found);
 }

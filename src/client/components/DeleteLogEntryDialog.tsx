@@ -53,7 +53,7 @@ export function DeleteLogEntryDialog({
           <AlertDialogTitle>{t("logEntry.deleteTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
             {t("logEntry.deleteDescription", {
-              film: metadata
+              title: metadata
                 ? filmLabel(metadata)
                 : mediaWord(entry?.mediaItem.mediaType ?? pageMediaType, "unknown"),
             })}

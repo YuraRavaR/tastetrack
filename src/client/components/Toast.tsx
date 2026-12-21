@@ -36,7 +36,8 @@ export function Toast({ children, onDismiss }: { children: ReactNode; onDismiss:
   );
 }
 
-// What the toast says after each of the User's actions on a film, but logging, which says more.
+// What the toast says after each of the User's actions on a Media Item, but logging, which says
+// more.
 const actionMessages = {
   putBack: "backlog.putBack",
   planned: "backlog.planned",
@@ -44,25 +45,25 @@ const actionMessages = {
   added: "manualItem.added",
 } as const;
 
-// The User's last action on a film, which the toast reports.
-export type FilmAction =
+// The User's last action on a Media Item, which the toast reports.
+export type MediaItemAction =
   | { kind: "logged"; mediaItemId: number; removedFromBacklog: RemovedListItem | null }
   | { kind: "started"; removedFromBacklog: RemovedListItem | null }
   | { kind: "stopped" }
   | { kind: keyof typeof actionMessages };
 
-// Reports a film's action: `film` is its label. Logging links to Saved's tab of what the User
-// experienced, and takes a film off the Backlog, which `onUndo` puts back where it was. Starting
+// Reports a Media Item's action: `title` is its label. Logging links to Saved's tab of what the
+// User experienced, and takes it off the Backlog, which `onUndo` puts back where it was. Starting
 // offers `onUndoStart`, which takes back the whole start, Backlog included.
-export function FilmActionMessage({
+export function MediaItemActionMessage({
   action,
-  film,
+  title,
   mediaType,
   onUndo,
   onUndoStart,
 }: {
-  action: FilmAction;
-  film: string;
+  action: MediaItemAction;
+  title: string;
   mediaType: MediaType;
   onUndo: (mediaItemId: number, removed: RemovedListItem) => void;
   onUndoStart?: (removed: RemovedListItem | null) => void;
@@ -71,24 +72,24 @@ export function FilmActionMessage({
   if (action.kind === "stopped" || action.kind === "started") {
     if (!canProgress(mediaType)) return null;
     if (action.kind === "stopped" || !onUndoStart) {
-      return <p>{progressWord(mediaType, action.kind, { film })}</p>;
+      return <p>{progressWord(mediaType, action.kind, { title })}</p>;
     }
     const { removedFromBacklog } = action;
     return (
       <UndoLine
-        message={progressWord(mediaType, "started", { film })}
+        message={progressWord(mediaType, "started", { title })}
         onUndo={() => onUndoStart(removedFromBacklog)}
       />
     );
   }
   if (action.kind !== "logged") {
-    return <p>{t(actionMessages[action.kind], { film, backlogName })}</p>;
+    return <p>{t(actionMessages[action.kind], { title, backlogName })}</p>;
   }
   const { mediaItemId, removedFromBacklog } = action;
   return (
     <>
       <p>
-        {t("logEntry.saved", { film })}{" "}
+        {t("logEntry.saved", { title })}{" "}
         <Link
           to={libraryPath(mediaType, "experienced")}
           className="text-primary-strong underline-offset-4 hover:underline"
@@ -98,7 +99,7 @@ export function FilmActionMessage({
       </p>
       {removedFromBacklog && (
         <UndoLine
-          message={t("backlog.takenOff", { film, backlogName })}
+          message={t("backlog.takenOff", { title, backlogName })}
           onUndo={() => onUndo(mediaItemId, removedFromBacklog)}
         />
       )}

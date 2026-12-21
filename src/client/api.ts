@@ -293,7 +293,7 @@ export async function fetchSearchMarks(
   }
 }
 
-// Adds a search result's film to the catalog, or finds it there.
+// Adds a search result's Media Item to the catalog, or finds it there.
 export async function addToCatalog(result: CatalogSearchResult): Promise<MediaItem | null> {
   try {
     const response = await fetch("/api/catalog/items", {

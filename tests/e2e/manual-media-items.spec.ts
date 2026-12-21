@@ -18,7 +18,7 @@ test("a User adds a film search doesn't find, logs it, edits it, and deletes it 
   page,
   loggedInUi: ui,
 }) => {
-  const { searchPage, libraryPage, filmPage } = ui;
+  const { searchPage, libraryPage, mediaItemPage } = ui;
   await searchPage.goto();
   await searchPage.search("весілля олени");
   await expect(searchPage.noResultsMessage).toBeVisible();
@@ -62,20 +62,20 @@ test("a User adds a film search doesn't find, logs it, edits it, and deletes it 
   await ui.savedPage.tile("Films").link.click();
   await libraryPage.tab("Watched").click();
   await libraryPage.poster("Watched", wedding).link.click();
-  await expect(filmPage.text("You added this film manually.")).toBeVisible();
-  await expect(filmPage.text("95 min · Documentary")).toBeVisible();
-  await filmPage.editFilmButton.click();
-  const editing = filmPage.editFilmDialog(`${wedding} (2019)`);
+  await expect(mediaItemPage.text("You added this film manually.")).toBeVisible();
+  await expect(mediaItemPage.text("95 min · Documentary")).toBeVisible();
+  await mediaItemPage.editFilmButton.click();
+  const editing = mediaItemPage.editMediaItemDialog(`${wedding} (2019)`);
   await expect(editing.minutesInput).toHaveValue("95");
   await expect(editing.genreCheckbox("Documentary")).toBeChecked();
   await editing.originalTitleInput.fill("Olena and Taras's wedding");
   await editing.saveButton.click();
   const renamed = `${wedding} (Olena and Taras's wedding, 2019)`;
-  await expect(filmPage.heading).toContainText(renamed);
+  await expect(mediaItemPage.heading).toContainText(renamed);
 
   // Deleting it says what goes with it, then leads to Watched, where it is gone.
-  await filmPage.deleteFilmButton.click();
-  const confirm = filmPage.deleteFilmDialog(renamed);
+  await mediaItemPage.deleteFilmButton.click();
+  const confirm = mediaItemPage.deleteMediaItemDialog(renamed);
   await expect(confirm.root).toContainText("Your Log Entry for it will be deleted.");
   await expect(confirm.root).toContainText(
     "It isn't on your Watchlist or in any of your Collections.",
@@ -124,20 +124,20 @@ test("a thumbnail without a poster shows no caption, and the film's banner does"
   await expect(result.noPosterPlaceholder).toHaveText("");
   await result.filmLink(wedding).click();
 
-  await expect(ui.filmPage.noPosterPlaceholder).toHaveText(/\S/);
+  await expect(ui.mediaItemPage.noPosterPlaceholder).toHaveText(/\S/);
 });
 
 test("a film added manually but never logged or planned is still reached from search, to delete it", async ({
   loggedInUi: ui,
 }) => {
   await addWeddingByTitle(ui);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
 
   await searchPage.searchResults.result(wedding).filmLink(wedding).click();
 
-  await expect(filmPage.emptyHistoryMessage).toBeVisible();
-  await filmPage.deleteFilmButton.click();
-  const confirm = filmPage.deleteFilmDialog(wedding);
+  await expect(mediaItemPage.emptyHistoryMessage).toBeVisible();
+  await mediaItemPage.deleteFilmButton.click();
+  const confirm = mediaItemPage.deleteMediaItemDialog(wedding);
   await expect(confirm.root).toContainText("You have no Log Entries for it.");
   await confirm.confirm("Delete");
   await searchPage.goto();

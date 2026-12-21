@@ -186,28 +186,31 @@ test("an album found in Search opens its page, with its cover over a blurred cop
   loggedInApi: api,
 }) => {
   const zemlyaItem = await zemlya(api);
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("океан ельзи земля", "album");
 
   await searchPage.musicBrainzResults.link("Земля").click();
 
-  await expect(page).toHaveURL(filmPage.path(zemlyaItem.id));
+  await expect(page).toHaveURL(mediaItemPage.path(zemlyaItem.id));
   // Its title has no year, which leads the facts line.
-  await expect(filmPage.heading).toHaveText("Земля");
-  await expect(filmPage.text("2013 · Океан Ельзи")).toBeVisible();
+  await expect(mediaItemPage.heading).toHaveText("Земля");
+  await expect(mediaItemPage.text("2013 · Океан Ельзи")).toBeVisible();
   await expect(page).toHaveTitle("Земля (2013) · TasteTrack");
-  await expect(filmPage.pictureImage).toHaveAttribute("src", zemlyaItem.metadata.coverUrls.large);
-  await expect(filmPage.pictureImage).toHaveCSS("filter", /blur/);
-  const cover = filmPage.posterImage(zemlyaItem.metadata.coverUrls.large);
+  await expect(mediaItemPage.pictureImage).toHaveAttribute(
+    "src",
+    zemlyaItem.metadata.coverUrls.large,
+  );
+  await expect(mediaItemPage.pictureImage).toHaveCSS("filter", /blur/);
+  const cover = mediaItemPage.posterImage(zemlyaItem.metadata.coverUrls.large);
   const coverBox = await box(cover);
   expect(coverBox.width).toBe(coverBox.height);
-  await expect(filmPage.musicBrainzLink).toHaveAttribute("href", musicBrainzPage(zemlyaId));
-  await expect(filmPage.musicBrainzLink).toHaveAttribute("target", "_blank");
-  await expect(filmPage.about.root).toHaveCount(0);
+  await expect(mediaItemPage.musicBrainzLink).toHaveAttribute("href", musicBrainzPage(zemlyaId));
+  await expect(mediaItemPage.musicBrainzLink).toHaveAttribute("target", "_blank");
+  await expect(mediaItemPage.about.root).toHaveCount(0);
   // The artist in the facts line, who opens their page (`docs/mockups/artists/`). Then, before a
   // first Listened: Listened, Want to listen and Add to collection, and an empty History with Add a
   // thought. An album is never In Progress.
-  await expect(filmPage.buttons).toHaveText([
+  await expect(mediaItemPage.buttons).toHaveText([
     "Океан Ельзи",
     "Listened",
     "Want to listen",
@@ -215,11 +218,11 @@ test("an album found in Search opens its page, with its cover over a blurred cop
     "Add a thought",
   ]);
   await expect(
-    filmPage.text(
+    mediaItemPage.text(
       "Mark it Listened to keep the date, Rating and Review here, or add a thought at any time, even before you listen.",
     ),
   ).toBeVisible();
-  await expect(filmPage.main).not.toContainText(otherWording);
+  await expect(mediaItemPage.main).not.toContainText(otherWording);
 });
 
 test("an album without a cover has no picture, and its cover set in type with its artist", async ({
@@ -227,15 +230,15 @@ test("an album without a cover has no picture, and its cover set in type with it
   loggedInApi: api,
 }) => {
   const remix = await abbeyRoadRemix(api);
-  const { filmPage } = ui;
+  const { mediaItemPage } = ui;
 
-  await filmPage.goto(remix.id);
+  await mediaItemPage.goto(remix.id);
 
-  await expect(filmPage.heading).toHaveText("Abbey Road Remix");
-  await expect(filmPage.text("2012 · The Beatles · Remix")).toBeVisible();
-  await expect(filmPage.noCoverPlaceholder).toHaveText("Abbey Road RemixThe Beatles");
-  await expect(filmPage.picture).toHaveCount(0);
-  const cover = await box(filmPage.noCoverPlaceholder);
+  await expect(mediaItemPage.heading).toHaveText("Abbey Road Remix");
+  await expect(mediaItemPage.text("2012 · The Beatles · Remix")).toBeVisible();
+  await expect(mediaItemPage.noCoverPlaceholder).toHaveText("Abbey Road RemixThe Beatles");
+  await expect(mediaItemPage.picture).toHaveCount(0);
+  const cover = await box(mediaItemPage.noCoverPlaceholder);
   expect([cover.width, cover.height]).toEqual([176, 176]);
 });
 
@@ -287,32 +290,32 @@ test("Want to listen puts an album on the Listening list, Listened takes it off,
   loggedInApi: api,
 }) => {
   const zemlyaItem = await zemlya(api);
-  const { filmPage } = ui;
-  await filmPage.goto(zemlyaItem.id);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(zemlyaItem.id);
 
-  await filmPage.wantToListenButton.click();
-  await expect(filmPage.onListeningListButton).toBeVisible();
+  await mediaItemPage.wantToListenButton.click();
+  await expect(mediaItemPage.onListeningListButton).toBeVisible();
 
-  await filmPage.listenedButton.click();
-  const dialog = filmPage.logEntryDialog("Земля");
+  await mediaItemPage.listenedButton.click();
+  const dialog = mediaItemPage.logEntryDialog("Земля");
   await expect(dialog.root).toContainText("Saving takes it off your Listening list");
   await dialog.rate("4.5 stars");
   await dialog.save();
 
-  await expect(filmPage.historyRows).toHaveCount(1);
-  await expect(filmPage.wantToListenButton).toBeVisible();
-  await expect(filmPage.watchedStat).toHaveText("Once");
-  await expect(filmPage.statNames).toHaveText(["Listened", "Your rating", "First listened"]);
+  await expect(mediaItemPage.historyRows).toHaveCount(1);
+  await expect(mediaItemPage.wantToListenButton).toBeVisible();
+  await expect(mediaItemPage.watchedStat).toHaveText("Once");
+  await expect(mediaItemPage.statNames).toHaveText(["Listened", "Your rating", "First listened"]);
 
-  await filmPage.listenedAgainButton.click();
+  await mediaItemPage.listenedAgainButton.click();
   await expect(dialog.kindLabel("Listened again")).toBeVisible();
   await expect(dialog.albumRevisitSwitch).toBeChecked();
   await dialog.rate("5 stars");
   await dialog.save();
-  await expect(filmPage.historyRows).toHaveCount(2);
-  await expect(filmPage.historyRow(0).albumRevisitBadge).toBeVisible();
-  await expect(filmPage.historyRow(1).albumRevisitBadge).toHaveCount(0);
-  await expect(filmPage.watchedStat).toHaveText("Twice");
+  await expect(mediaItemPage.historyRows).toHaveCount(2);
+  await expect(mediaItemPage.historyRow(0).albumRevisitBadge).toBeVisible();
+  await expect(mediaItemPage.historyRow(1).albumRevisitBadge).toHaveCount(0);
+  await expect(mediaItemPage.watchedStat).toHaveText("Twice");
 });
 
 test("a User picks Albums in Collections, makes a Collection of albums with square covers, fills it and shares it", async ({
@@ -363,7 +366,7 @@ test("an album MusicBrainz doesn't have is added by hand with a title, a year an
   page,
   loggedInUi: ui,
 }) => {
-  const { searchPage, filmPage } = ui;
+  const { searchPage, mediaItemPage } = ui;
   await searchPage.goto("Тиждень Вовчика", "album");
 
   await searchPage.addManuallyButton.click();
@@ -381,15 +384,17 @@ test("an album MusicBrainz doesn't have is added by hand with a title, a year an
   await expect(added.addedByYouLabel).toBeVisible();
   await expect(added.text("Вовчик, Сірко · 2024")).toBeVisible();
   await searchPage.musicBrainzResults.link("Тиждень Вовчика").click();
-  await expect(page).toHaveURL(filmPage.anyPath);
-  await expect(filmPage.heading).toHaveText("Тиждень Вовчика");
-  await expect(filmPage.text("2024 · Вовчик, Сірко")).toBeVisible();
-  await expect(filmPage.text("You added this album manually. Only you can see it.")).toBeVisible();
-  await expect(filmPage.musicBrainzLink).toHaveCount(0);
-  await expect(filmPage.noCoverPlaceholder).toHaveText("Тиждень ВовчикаВовчик, Сірко");
+  await expect(page).toHaveURL(mediaItemPage.anyPath);
+  await expect(mediaItemPage.heading).toHaveText("Тиждень Вовчика");
+  await expect(mediaItemPage.text("2024 · Вовчик, Сірко")).toBeVisible();
+  await expect(
+    mediaItemPage.text("You added this album manually. Only you can see it."),
+  ).toBeVisible();
+  await expect(mediaItemPage.musicBrainzLink).toHaveCount(0);
+  await expect(mediaItemPage.noCoverPlaceholder).toHaveText("Тиждень ВовчикаВовчик, Сірко");
 
-  await filmPage.editAlbumButton.click();
-  await expect(filmPage.editFilmDialog("Тиждень Вовчика").artistsInput).toHaveValue(
+  await mediaItemPage.editAlbumButton.click();
+  await expect(mediaItemPage.editMediaItemDialog("Тиждень Вовчика").artistsInput).toHaveValue(
     "Вовчик, Сірко",
   );
 });
@@ -399,7 +404,7 @@ test("on a phone an album's row has a square cover, its page the cover edge to e
   loggedInUi: ui,
   loggedInApi: api,
 }) => {
-  const { searchPage, filmPage, savedPage } = ui;
+  const { searchPage, mediaItemPage, savedPage } = ui;
   await page.setViewportSize(phone);
   await searchPage.goto("океан ельзи земля", "album");
 
@@ -408,13 +413,13 @@ test("on a phone an album's row has a square cover, its page the cover edge to e
   const zemlyaItem = await zemlya(api);
   await plan(api, zemlyaItem.id);
 
-  await filmPage.goto(zemlyaItem.id);
-  const picture = await box(filmPage.picture);
+  await mediaItemPage.goto(zemlyaItem.id);
+  const picture = await box(mediaItemPage.picture);
   expect([picture.x, picture.width, picture.height]).toEqual([0, phone.width, phone.width]);
-  await expect(filmPage.pictureImage).not.toHaveCSS("filter", /blur/);
+  await expect(mediaItemPage.pictureImage).not.toHaveCSS("filter", /blur/);
   // The picture is the cover, so it isn't shown again beside the title.
-  await expect(filmPage.posterImage(zemlyaItem.metadata.coverUrls.large)).toBeHidden();
-  await expect(filmPage.musicBrainzLink).toBeVisible();
+  await expect(mediaItemPage.posterImage(zemlyaItem.metadata.coverUrls.large)).toBeHidden();
+  await expect(mediaItemPage.musicBrainzLink).toBeVisible();
 
   await savedPage.goto();
   const [films, games, albums] = await Promise.all([

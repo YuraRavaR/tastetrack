@@ -35,7 +35,7 @@ import {
 // titled as in Search. `onAdded` reloads the List, which then marks what was added. A bottom sheet
 // on a phone, a centred dialog from `md`, open while `open` is set. It unmounts its search once
 // closed, so each opening starts afresh.
-export function AddFilmsDialog({
+export function AddMediaItemsDialog({
   open,
   list,
   onClose,
@@ -53,13 +53,13 @@ export function AddFilmsDialog({
         showCloseButton={false}
         className={cn(sheetClasses, "h-[calc(100dvh-3rem)] md:h-auto")}
       >
-        <AddFilms list={list} onAdded={onAdded} />
+        <AddMediaItems list={list} onAdded={onAdded} />
       </DialogContent>
     </Dialog>
   );
 }
 
-function AddFilms({ list, onAdded }: { list: List; onAdded: () => Promise<void> }) {
+function AddMediaItems({ list, onAdded }: { list: List; onAdded: () => Promise<void> }) {
   const inputId = useId();
   const [query, setQuery] = useState("");
   const search = useCatalogSearch(list.mediaType, query);
@@ -171,7 +171,7 @@ function AddFilms({ list, onAdded }: { list: List; onAdded: () => Promise<void> 
       <SheetFooter className="grid-cols-1">
         <DialogClose asChild>
           <Button type="button" className={sheetMainButtonClasses}>
-            {t("addFilms.done")}
+            {t("addMediaItems.done")}
           </Button>
         </DialogClose>
       </SheetFooter>

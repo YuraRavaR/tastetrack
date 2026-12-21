@@ -38,14 +38,14 @@ for (const [device, viewport] of [
   }) => {
     if (viewport) await page.setViewportSize(viewport);
     const book = await tyhrolovy(api);
-    const { filmPage } = ui;
-    const card = filmPage.readingCard;
-    await filmPage.goto(book.id);
+    const { mediaItemPage } = ui;
+    const card = mediaItemPage.readingCard;
+    await mediaItemPage.goto(book.id);
 
     // Start reading asks for no page.
-    await filmPage.startReadingButton.click();
+    await mediaItemPage.startReadingButton.click();
 
-    await expect(filmPage.dialogs).toHaveCount(0);
+    await expect(mediaItemPage.dialogs).toHaveCount(0);
     await expect(card.text("Which page are you on?")).toBeVisible();
     await expect(card.pageBar).toBeHidden();
 
@@ -94,9 +94,9 @@ test("a page past the page count is refused under the fields, and the last page 
 }) => {
   const book = await tyhrolovy(api);
   await startReading(api, book.id);
-  const { filmPage } = ui;
-  const card = filmPage.readingCard;
-  await filmPage.goto(book.id);
+  const { mediaItemPage } = ui;
+  const card = mediaItemPage.readingCard;
+  await mediaItemPage.goto(book.id);
   await card.addPageButton.click();
 
   await card.savePage("312", "272");
@@ -114,7 +114,7 @@ test("a page past the page count is refused under the fields, and the last page 
   await expect(card.text("On the last page")).toBeVisible();
   await expect(card.pageBar).toHaveAccessibleName("Page 272 of 272");
   await expect(card.finishedButton).toBeVisible();
-  await expect(filmPage.dialogs).toHaveCount(0);
+  await expect(mediaItemPage.dialogs).toHaveCount(0);
 
   await card.changePageButton.click();
   await card.savePage("1", "0");
@@ -134,9 +134,9 @@ test("Cancel and Escape close the editor and change nothing, and Enter saves", a
 }) => {
   const book = await tyhrolovy(api);
   await startReading(api, book.id, bookProgress(88, 272));
-  const { filmPage } = ui;
-  const card = filmPage.readingCard;
-  await filmPage.goto(book.id);
+  const { mediaItemPage } = ui;
+  const card = mediaItemPage.readingCard;
+  await mediaItemPage.goto(book.id);
 
   await card.changePageButton.click();
   await card.pageInput.fill("99");
@@ -166,9 +166,9 @@ test("a page that can't be saved keeps the editor open with what was typed", asy
 }) => {
   const book = await tyhrolovy(api);
   await startReading(api, book.id);
-  const { filmPage } = ui;
-  const card = filmPage.readingCard;
-  await filmPage.goto(book.id);
+  const { mediaItemPage } = ui;
+  const card = mediaItemPage.readingCard;
+  await mediaItemPage.goto(book.id);
   await page.route("**/api/in-progress/*", (route) => {
     return route.request().method() === "PATCH" ? route.abort() : route.continue();
   });

@@ -8,7 +8,7 @@ import { maxListItems } from "../../shared/lists";
 import * as api from "../api";
 import { mediaTypeIcon } from "../catalog/media-types";
 import { useMetadataFill } from "../catalog/use-metadata-fill";
-import { AddFilmsDialog } from "../components/AddFilmsDialog";
+import { AddMediaItemsDialog } from "../components/AddMediaItemsDialog";
 import { DeleteListDialog } from "../components/DeleteListDialog";
 import { EmptyState } from "../components/EmptyState";
 import { ListActionsMenu } from "../components/ListActionsMenu";
@@ -77,12 +77,12 @@ export function ListPage() {
   const [sharing, setSharing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [reordering, setReordering] = useState(false);
-  const [addingFilms, setAddingFilms] = useState(false);
+  const [addingMediaItems, setAddingMediaItems] = useState(false);
   const reload = useCallback(async () => setState(await loadList(listId)), [listId]);
   // The section names the tab until the List has loaded, and if it can't.
   usePageTitle([state.status === "loaded" ? state.list.name : t("lists.title")]);
 
-  // Puts a removed film back where it was, with its Note.
+  // Puts a removed Media Item back where it was, with its Note.
   async function putBack({ mediaItem, position, note }: ListItem) {
     const outcome = await api.addToList(listId, { mediaItemId: mediaItem.id, position, note });
     if (outcome.ok) return null;
@@ -159,14 +159,14 @@ export function ListPage() {
               />
             </div>
             {!reordering && (
-              // With no films the empty state's button leads, so this one steps back.
+              // With no Media Items the empty state's button leads, so this one steps back.
               <Button
                 variant={empty ? "outline" : "default"}
                 className={cn(
                   "h-11 rounded-full px-4.5 font-semibold [grid-area:add]",
                   empty && "bg-card",
                 )}
-                onClick={() => setAddingFilms(true)}
+                onClick={() => setAddingMediaItems(true)}
               >
                 <Plus aria-hidden />
                 {mediaWord(state.list.mediaType, "collectionAdd")}
@@ -200,7 +200,7 @@ export function ListPage() {
           <div role="status" className="empty:hidden md:self-start">
             {removed && (
               <p className="flex items-center justify-between gap-2.5 rounded-xl bg-muted py-1 pr-1 pl-3.5 text-sm">
-                {t("list.removed", { film: listItemLabel(removed) })}
+                {t("list.removed", { title: listItemLabel(removed) })}
                 <Button
                   variant="ghost"
                   className="h-10 shrink-0 rounded-full px-3.5 font-bold text-primary-strong hover:bg-transparent hover:text-primary-strong hover:underline dark:hover:bg-transparent"
@@ -224,7 +224,7 @@ export function ListPage() {
               message={t("list.empty")}
               action={{
                 label: mediaWord(state.list.mediaType, "collectionAdd"),
-                onClick: () => setAddingFilms(true),
+                onClick: () => setAddingMediaItems(true),
               }}
             />
           ) : (
@@ -248,10 +248,10 @@ export function ListPage() {
               ))}
             </ol>
           )}
-          <AddFilmsDialog
-            open={addingFilms}
+          <AddMediaItemsDialog
+            open={addingMediaItems}
             list={state.list}
-            onClose={() => setAddingFilms(false)}
+            onClose={() => setAddingMediaItems(false)}
             onAdded={reload}
           />
           <NoteDialog

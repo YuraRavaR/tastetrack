@@ -28,7 +28,7 @@ export type ListAction =
 // Adding films to a List, from "Add films", or books from "Add books": a search whose results each
 // have an Add button, or say it is in the List already. A bottom sheet on a phone, a dialog
 // from md.
-class AddFilmsDialog extends ScopedComponent {
+class AddMediaItemsDialog extends ScopedComponent {
   readonly searchBox = this.root.getByRole("searchbox", {
     name: /^Search (films|books|series|games|albums|songs|artists)$/,
   });
@@ -126,31 +126,43 @@ export class ListPage extends BasePage<[listId: number]> {
   }
 
   addFilmsDialog(listName: string) {
-    return new AddFilmsDialog(this.page.getByRole("dialog", { name: `Add films to ${listName}` }));
+    return new AddMediaItemsDialog(
+      this.page.getByRole("dialog", { name: `Add films to ${listName}` }),
+    );
   }
 
   addBooksDialog(listName: string) {
-    return new AddFilmsDialog(this.page.getByRole("dialog", { name: `Add books to ${listName}` }));
+    return new AddMediaItemsDialog(
+      this.page.getByRole("dialog", { name: `Add books to ${listName}` }),
+    );
   }
 
   addSeriesDialog(listName: string) {
-    return new AddFilmsDialog(this.page.getByRole("dialog", { name: `Add series to ${listName}` }));
+    return new AddMediaItemsDialog(
+      this.page.getByRole("dialog", { name: `Add series to ${listName}` }),
+    );
   }
 
   addGamesDialog(listName: string) {
-    return new AddFilmsDialog(this.page.getByRole("dialog", { name: `Add games to ${listName}` }));
+    return new AddMediaItemsDialog(
+      this.page.getByRole("dialog", { name: `Add games to ${listName}` }),
+    );
   }
 
   addAlbumsDialog(listName: string) {
-    return new AddFilmsDialog(this.page.getByRole("dialog", { name: `Add albums to ${listName}` }));
+    return new AddMediaItemsDialog(
+      this.page.getByRole("dialog", { name: `Add albums to ${listName}` }),
+    );
   }
 
   addSongsDialog(listName: string) {
-    return new AddFilmsDialog(this.page.getByRole("dialog", { name: `Add songs to ${listName}` }));
+    return new AddMediaItemsDialog(
+      this.page.getByRole("dialog", { name: `Add songs to ${listName}` }),
+    );
   }
 
   addArtistsDialog(listName: string) {
-    return new AddFilmsDialog(
+    return new AddMediaItemsDialog(
       this.page.getByRole("dialog", { name: `Add artists to ${listName}` }),
     );
   }

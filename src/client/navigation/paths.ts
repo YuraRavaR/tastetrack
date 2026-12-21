@@ -22,7 +22,7 @@ export function favouritesPath(mediaType: MediaType | ":mediaType"): string {
   return `${listsPath}/favourites/${mediaType}`;
 }
 
-// A Media Item's page: its film, and the User's Viewings of it.
+// A Media Item's page: what it is, and the User's History with it.
 export function itemPath(mediaItemId: number | string): string {
   return `/items/${mediaItemId}`;
 }

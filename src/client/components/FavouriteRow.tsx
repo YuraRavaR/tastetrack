@@ -116,8 +116,8 @@ function RowMenu({
         <Button
           variant="ghost"
           size="icon"
-          aria-label={t("listItem.more", { film: name })}
-          title={t("listItem.more", { film: name })}
+          aria-label={t("listItem.more", { title: name })}
+          title={t("listItem.more", { title: name })}
           className="relative size-11 shrink-0"
         >
           <Ellipsis aria-hidden className="size-5" />

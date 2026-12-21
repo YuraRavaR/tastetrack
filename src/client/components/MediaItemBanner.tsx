@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { MediaItem } from "../../shared/api";
 import { coverOf, coverShape } from "../catalog/cover";
-import { FilmFacts, FilmTitle } from "./FilmTitle";
+import { MediaItemFacts, MediaItemTitle } from "./MediaItemTitle";
 import { Poster } from "./Poster";
 import { useImageFailure } from "./use-image-failure";
 
@@ -22,7 +22,7 @@ import { useImageFailure } from "./use-image-failure";
 // of the column's width, with the title, the facts and the link centred under it
 // (`docs/mockups/songs/`). A cover that doesn't load, as where the Cover Art Archive has none,
 // counts as none.
-export function FilmBanner({
+export function MediaItemBanner({
   mediaItem,
   sourceLink,
 }: {
@@ -109,9 +109,9 @@ export function FilmBanner({
               centred && "sm:max-w-180 sm:text-balance",
             )}
           >
-            <FilmTitle mediaItem={mediaItem} />
+            <MediaItemTitle mediaItem={mediaItem} />
           </h1>
-          <FilmFacts mediaItem={mediaItem} />
+          <MediaItemFacts mediaItem={mediaItem} />
           {sourceLink}
         </div>
       </div>

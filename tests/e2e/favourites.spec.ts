@@ -47,9 +47,9 @@ for (const [device, viewport] of [
     ]);
     await searchPage.search("Океан Ельзи");
     await searchPage.collectionsMatches.film("Океан Ельзи").link.click();
-    await ui.filmPage.inFavouritesButton.click();
-    await expect(ui.filmPage.favouriteButton).toBeVisible();
-    await expect(ui.filmPage.notKeptMessage).toBeVisible();
+    await ui.mediaItemPage.inFavouritesButton.click();
+    await expect(ui.mediaItemPage.favouriteButton).toBeVisible();
+    await expect(ui.mediaItemPage.notKeptMessage).toBeVisible();
   });
 }
 
@@ -61,15 +61,15 @@ test("♥ on an artist's page likes them, and their Collections say their place 
   const radioheadItem = await radiohead(api);
   const okeanElzyItem = await okeanElzy(api);
   await likeAll(api, [radioheadItem]);
-  const { filmPage, favouritesPage } = ui;
-  await filmPage.goto(okeanElzyItem.id);
-  await expect(filmPage.notKeptMessage).toBeVisible();
+  const { mediaItemPage, favouritesPage } = ui;
+  await mediaItemPage.goto(okeanElzyItem.id);
+  await expect(mediaItemPage.notKeptMessage).toBeVisible();
 
-  await filmPage.favouriteButton.click();
+  await mediaItemPage.favouriteButton.click();
 
-  await expect(filmPage.inFavouritesButton).toBeVisible();
-  await expect(filmPage.collectionRows).toHaveText([/^Favourite artists\s*2nd of 2$/]);
-  await filmPage.collectionRows.getByRole("link", { name: /Favourite artists/ }).click();
+  await expect(mediaItemPage.inFavouritesButton).toBeVisible();
+  await expect(mediaItemPage.collectionRows).toHaveText([/^Favourite artists\s*2nd of 2$/]);
+  await mediaItemPage.collectionRows.getByRole("link", { name: /Favourite artists/ }).click();
   await expect(page).toHaveURL(favouritesPage.path());
   await expect(favouritesPage.rows).toHaveText([/^1Radiohead/, /^2Океан Ельзи/]);
 });

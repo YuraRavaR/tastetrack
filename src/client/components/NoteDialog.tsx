@@ -55,7 +55,7 @@ function NoteForm({ item, onSaved }: { item: ListItem; onSaved: () => void }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
       <DialogHeader>
-        <DialogTitle>{t("note.title", { film: mediaItemLabel(item.mediaItem) })}</DialogTitle>
+        <DialogTitle>{t("note.title", { title: mediaItemLabel(item.mediaItem) })}</DialogTitle>
         <DialogDescription>{t("note.description")}</DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-2">

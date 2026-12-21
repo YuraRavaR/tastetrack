@@ -283,7 +283,7 @@ test("a Collection is a grid of posters, each with its Note, which the User writ
   for (const mediaItemId of [alienId, (await aliens(api)).id]) {
     await expectBody(api.lists.addListItem(list.id, { mediaItemId }), 201);
   }
-  const { listPage, filmPage } = ui;
+  const { listPage, mediaItemPage } = ui;
   await listPage.goto(list.id);
 
   const items = listPage.items("Space horror");
@@ -310,7 +310,7 @@ test("a Collection is a grid of posters, each with its Note, which the User writ
 
   // The poster opens the film's page.
   await alienPoster.link.click();
-  await expect(page).toHaveURL(filmPage.path(alienId));
+  await expect(page).toHaveURL(mediaItemPage.path(alienId));
 });
 
 test("a film removed from a Collection comes back where it was, with its Note, on Undo", async ({
@@ -438,7 +438,7 @@ test("a User puts a search result on Lists and takes it off again, from Search",
   await searchPage.search("alien");
   const result = searchPage.searchResults.result("Alien (1979)");
   await result.addToListButton.click();
-  const dialog = searchPage.filmListsDialog("Alien (1979)");
+  const dialog = searchPage.mediaItemListsDialog("Alien (1979)");
   await dialog.checkbox("Horror").click();
   await dialog.checkbox("Comfort").click();
   await expect(dialog.checkbox("Comfort")).toBeChecked();
@@ -469,11 +469,11 @@ test("a List unticked and ticked again gets the film back where it was, with its
   ]) {
     expect((await api.lists.addListItem(horror, listItem)).status()).toBe(201);
   }
-  const { filmPage } = ui;
-  await filmPage.goto(alienId);
+  const { mediaItemPage } = ui;
+  await mediaItemPage.goto(alienId);
 
-  await filmPage.addToListButton.click();
-  const box = filmPage.filmListsDialog("Alien (1979)").checkbox("Horror");
+  await mediaItemPage.addToListButton.click();
+  const box = mediaItemPage.mediaItemListsDialog("Alien (1979)").checkbox("Horror");
   await box.click();
   await expect(box).not.toBeChecked();
   await box.click();
@@ -489,11 +489,11 @@ test("a User with no Lists is pointed to the Lists page", async ({
   ui,
   loggedInApi: api,
 }) => {
-  const { filmPage, listsPage } = ui;
-  await filmPage.goto((await alien(api)).id);
+  const { mediaItemPage, listsPage } = ui;
+  await mediaItemPage.goto((await alien(api)).id);
 
-  await filmPage.addToListButton.click();
-  const dialog = filmPage.filmListsDialog("Alien (1979)");
+  await mediaItemPage.addToListButton.click();
+  const dialog = mediaItemPage.mediaItemListsDialog("Alien (1979)");
   await expect(dialog.root).toContainText("You have no Collections yet.");
   await dialog.makeListLink.click();
 
