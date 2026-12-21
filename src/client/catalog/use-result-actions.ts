@@ -4,7 +4,7 @@ import type { HoldingList, RemovedListItem } from "../../shared/api";
 import * as api from "../api";
 import type { LikeError } from "../components/LikeButton";
 import type { MediaItemAction } from "../components/Toast";
-import { type PlanError, putBack, togglePlanned } from "../lists/backlog";
+import { type BacklogOutcome, type PlanError, putBack, toggleBacklog } from "../lists/backlog";
 import { itemPath } from "../navigation/paths";
 import { type Found, foundKey, mediaItemOf } from "./found";
 import * as marks from "./result-marks";
@@ -64,16 +64,8 @@ export function useResultActions({
     navigate(itemPath(mediaItem.id));
   }
 
-  // Plans a result, adding it to the catalog first, or takes it off the Backlog.
-  async function togglePlannedOf(found: Found) {
-    const { inBacklog } = marksOf(found);
-    clearErrors();
-    setChanges((current) => marks.saving(current, found, "planning", true));
-    const mediaItem = await addToCatalog(found);
-    const outcome = mediaItem
-      ? await togglePlanned(mediaItem.id, inBacklog)
-      : ({ ok: false, error: "unavailable" } as const);
-    setChanges((current) => marks.saving(current, found, "planning", false));
+  // Shows what became of a change to the Backlog.
+  function backlogChanged(found: Found, outcome: BacklogOutcome) {
     if (!outcome.ok) {
       setPlanError(outcome.error);
       return;
@@ -83,17 +75,24 @@ export function useResultActions({
     setLastAction({ ...outcome.action, found });
   }
 
+  // Plans a result, adding it to the catalog first, or takes it off the Backlog.
+  async function togglePlanned(found: Found) {
+    const { inBacklog } = marksOf(found);
+    clearErrors();
+    setChanges((current) => marks.saving(current, found, "planning", true));
+    const mediaItem = await addToCatalog(found);
+    const outcome: BacklogOutcome = mediaItem
+      ? await toggleBacklog(mediaItem.id, inBacklog)
+      : { ok: false, error: "unavailable" };
+    setChanges((current) => marks.saving(current, found, "planning", false));
+    backlogChanged(found, outcome);
+  }
+
   // Puts a logged Media Item back on the Backlog where it was, with its Note.
   async function undo(found: Found, mediaItemId: number, removed: RemovedListItem) {
     clearErrors();
     const outcome = await putBack(mediaItemId, removed);
-    if (!outcome.ok) {
-      setPlanError(outcome.error);
-      return;
-    }
-    setChanges((current) => marks.planned(current, found, outcome.inBacklog));
-    onSavedChanged();
-    setLastAction({ ...outcome.action, found });
+    backlogChanged(found, outcome);
   }
 
   // Likes a result, adding it to the catalog first, or takes its Like back.
@@ -151,7 +150,7 @@ export function useResultActions({
     dismiss: () => setLastAction(null),
     addToCatalog,
     open,
-    togglePlanned: togglePlannedOf,
+    togglePlanned,
     undo,
     toggleLiked,
     logged,

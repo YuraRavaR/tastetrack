@@ -15,7 +15,7 @@ export type BacklogOutcome =
   | { ok: false; error: PlanError };
 
 // Marks a Media Item Planned, or takes it off the Backlog if it is on it.
-export async function togglePlanned(
+export async function toggleBacklog(
   mediaItemId: number,
   inBacklog: boolean,
 ): Promise<BacklogOutcome> {

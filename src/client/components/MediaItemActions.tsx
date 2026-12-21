@@ -9,7 +9,7 @@ import { filmLabel } from "../catalog/film-label";
 import { can, canProgress, mediaTypeIcon } from "../catalog/media-types";
 import { mediaWord, progressWord } from "../i18n/media-words";
 import { t } from "../i18n/t";
-import { type PlanError, planErrorMessage, putBack, togglePlanned } from "../lists/backlog";
+import { type PlanError, planErrorMessage, putBack, toggleBacklog } from "../lists/backlog";
 import { userTimeZone, userToday } from "../log/user-day";
 import { BookProgressPanel } from "./BookProgress";
 import { InProgressCard } from "./InProgressCard";
@@ -60,10 +60,10 @@ export function MediaItemActions({
   const [planError, setActionError] = useState<ActionError | null>(null);
   const [lastAction, setLastAction] = useState<MediaItemAction | null>(null);
 
-  async function toggle() {
+  async function togglePlanned() {
     setActionError(null);
     setPlanning(true);
-    const outcome = await togglePlanned(mediaItem.id, inBacklog);
+    const outcome = await toggleBacklog(mediaItem.id, inBacklog);
     setPlanning(false);
     if (!outcome.ok) {
       setActionError(outcome.error);
@@ -206,7 +206,7 @@ export function MediaItemActions({
             )}
             disabled={planning}
             aria-pressed={inBacklog}
-            onClick={toggle}
+            onClick={togglePlanned}
           >
             <Bookmark aria-hidden className={cn(inBacklog && "fill-current")} />
             {inBacklog ? t("search.inBacklog", { backlogName }) : mediaWord(mediaType, "planned")}
