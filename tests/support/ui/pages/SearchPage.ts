@@ -150,8 +150,8 @@ export class SearchPage extends BasePage<[query?: string, mediaType?: SearchMedi
     await this.searchBox.fill(query);
   }
 
-  logEntryDialog(filmTitle: string) {
-    return new LogEntryDialog(this.page.getByRole("dialog", { name: filmTitle, exact: true }));
+  logEntryDialog(title: string) {
+    return new LogEntryDialog(this.page.getByRole("dialog", { name: title, exact: true }));
   }
 
   // Named after the Media Item's label: "Collections for Alien (1979)", or "New collection" while a

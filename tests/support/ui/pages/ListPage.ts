@@ -167,8 +167,8 @@ export class ListPage extends BasePage<[listId: number]> {
     );
   }
 
-  noteDialog(filmLabel: string) {
-    return new NoteDialog(this.page.getByRole("dialog", { name: `Note for ${filmLabel}` }));
+  noteDialog(mediaItemLabel: string) {
+    return new NoteDialog(this.page.getByRole("dialog", { name: `Note for ${mediaItemLabel}` }));
   }
 
   // One of the open poster ⋯ menu's items.

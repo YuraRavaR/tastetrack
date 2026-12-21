@@ -111,12 +111,12 @@ const noMatchHints: Partial<Record<MediaType, MessageId>> = {
 // Any result can be marked Watched, which records a Log Entry for it, as a Revisit by default if
 // it is in the Log, and takes it off the Watchlist with an undo. Want to watch is a toggle, which
 // puts a result on the Watchlist or takes it off again, and any result can be added to or taken
-// off the User's Lists. Below the results, one search doesn't find can be added by hand, and
-// then shows first. A Media Type offers only what it can do (catalog/media-types.ts). When the
-// source is busy, as MusicBrainz can be, its results give way to a box that says so, with Try
-// again (`docs/mockups/albums/`). A song has one button, Add to collection (`docs/mockups/songs/`),
-// and so has an artist, whose row shows their initials, their type, country and years and their
-// disambiguation (`docs/mockups/artists/`).
+// off the User's Lists. Below the results, a Media Item that search doesn't find can be added by
+// hand, and then shows first. A Media Type offers only what it can do (catalog/media-types.ts).
+// When the source is busy, as MusicBrainz can be, its results give way to a box that says so, with
+// Try again (`docs/mockups/albums/`). A song has one button, Add to collection
+// (`docs/mockups/songs/`), and so has an artist, whose row shows their initials, their type,
+// country and years and their disambiguation (`docs/mockups/artists/`).
 export function CatalogSearch({ mediaType }: { mediaType: MediaType }) {
   const navigate = useNavigate();
   const backlogName = mediaWord(mediaType, "backlog");
@@ -298,7 +298,7 @@ export function CatalogSearch({ mediaType }: { mediaType: MediaType }) {
     userItems.changed();
   }
 
-  // Puts a logged Media Item back on the Watchlist where it was, with its Note.
+  // Puts a logged Media Item back on the Backlog where it was, with its Note.
   async function undo(found: Found, mediaItemId: number, removed: RemovedListItem) {
     clearErrors();
     const outcome = await api.plan({ mediaItemId, ...removed });

@@ -43,7 +43,7 @@ export function MediaItemActions({
   const { mediaItem, logEntries, inBacklog, inProgress } = history;
   const { mediaType } = mediaItem;
   const backlogName = mediaWord(mediaType, "backlog");
-  const title = mediaItem.metadata
+  const label = mediaItem.metadata
     ? filmLabel(mediaItem.metadata)
     : mediaWord(mediaType, "unknown");
   const experienced = logEntries.length > 0;
@@ -180,7 +180,7 @@ export function MediaItemActions({
               mediaItem.mediaType === "book" && (
                 <BookProgressPanel
                   mediaItemId={mediaItem.id}
-                  title={mediaItem.metadata?.title ?? title}
+                  title={mediaItem.metadata?.title ?? label}
                   inProgress={inProgress}
                   onChanged={onChanged}
                 />
@@ -237,9 +237,7 @@ export function MediaItemActions({
               !progressable && "col-span-2",
               started && "justify-self-start px-4",
             )}
-            onClick={() =>
-              setListing({ label: title, mediaType, mediaItem: async () => mediaItem })
-            }
+            onClick={() => setListing({ label, mediaType, mediaItem: async () => mediaItem })}
           >
             <ListPlus aria-hidden />
             {t("mediaItemLists.open")}
@@ -279,7 +277,7 @@ export function MediaItemActions({
         {lastAction && (
           <MediaItemActionMessage
             action={lastAction}
-            title={title}
+            title={label}
             mediaType={mediaType}
             onUndo={undo}
             onUndoStart={undoStart}
@@ -291,7 +289,7 @@ export function MediaItemActions({
 
   function actionErrorMessage(error: ActionError): string {
     if (error === "backlog_full") return mediaWord(mediaType, "backlogFull", { max: maxListItems });
-    if (error === "progressFailed") return t("progress.saveFailed", { title });
+    if (error === "progressFailed") return t("progress.saveFailed", { title: label });
     if ((error === "startFailed" || error === "stopFailed") && progressable) {
       return progressWord(mediaType, error);
     }
