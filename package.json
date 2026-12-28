@@ -33,7 +33,7 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.3",
-    "intl-messageformat": "^12.2.1",
+    "intl-messageformat": "^13.0.0",
     "lucide-react": "^1.90.0",
     "radix-ui": "^1.8.4",
     "react": "^19.3.1",
